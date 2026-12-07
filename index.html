@@ -1,7 +1,13 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ORMA</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500&display=swap">
 <style>
+:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* Layout: editorial fashion-store feel. Hairline rules instead of boxes, square corners, small uppercase labels, product-photo grid. Black on white, one ink colour. */
 :root{
   --bg:#ffffff; --surface:#ffffff; --ink:#111111; --muted:#76766f; --line:#e4e4e0;
@@ -38,7 +44,7 @@ main{padding-block:20px;display:flex;flex-direction:column;gap:22px}
 .chips{display:flex;gap:20px;overflow-x:auto;padding-bottom:2px}
 .chip{border:0;border-bottom:1px solid transparent;background:none;padding:6px 0;white-space:nowrap;font-family:var(--font-display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .chip[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
-input[type=text],input[type=search],input[type=url],input[type=date],select,textarea{width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;border-radius:0;padding:10px 0;min-height:42px}
+input[type=text],input[type=search],input[type=url],input[type=date],input[type=email],input[type=password],select,textarea{width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;border-radius:0;padding:10px 0;min-height:42px}
 input::placeholder,textarea::placeholder{color:var(--muted)}
 textarea{min-height:70px;resize:vertical}
 label{display:flex;flex-direction:column;gap:2px;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.14em;text-transform:uppercase}
@@ -116,11 +122,16 @@ dd{margin:0;overflow-wrap:anywhere}
 .tour-arrow.down{bottom:-8px;border-left:0;border-top:0}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}}
 </style>
+</head>
+<body>
 
 <div id="root"></div>
 <div id="modal" hidden></div>
 <div id="toast" class="toast" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
 <script>
 const CATS=['Majica','Košulja','Hlače','Suknja','Haljina','Jakna','Džemper','Obuća','Torba','Dodaci','Sport'];
 const SEASONS=['Cijela godina','Ljeto','Zima','Proljeće/jesen'];
@@ -368,7 +379,7 @@ function statsHtml(){
   const bor=S.bookings.filter(b=>b.by===S.uid&&!ids.has(b.item));
   let saved=0;bor.forEach(b=>{const i=itemById(b.item);const p=i&&parseFloat(String(i.price||'').replace(',','.'));if(p>0)saved+=p});
   return `<div class="card"><h3>Statistika</h3><dl><dt>Moji komadi</dt><dd>${mineI.length}${mineI.length?' ('+mineI.filter(i=>i.shared).length+' dijeli se)':''}</dd><dt>Posudila drugima</dt><dd>${lent}×</dd><dt>Posudila od drugih</dt><dd>${bor.length}×</dd>${saved>0?`<dt>Ušteda</dt><dd>≈ ${Math.round(saved)} €</dd>`:''}</dl>
-  ${saved>0?'<p class="small" style="margin:0">Zbroj cijena posuđenih komada, ako je vlasnica upisala cijenu.</p>':''}${S.canWrite?'<button class="btn sm" data-act="export">Kopiraj moj popis (CSV)</button>':''}</div>`}
+  ${saved>0?'<p class="small" style="margin:0">Zbroj cijena posuđenih komada, ako je vlasnica upisala cijenu.</p>':''}${S.canWrite?'<button class="btn sm" data-act="export">Kopiraj moj popis (CSV)</button>':''}${window.ORMA?'<button class="btn sm" data-act="logout">Odjava</button>':''}</div>`}
 function adminHtml(){
   if(!S.isOwner)return '';const t=iso(new Date());
   const ppl=new Map();const P=id=>{if(!ppl.has(id))ppl.set(id,{items:0,wish:0,shared:0,bor:0,lent:0,late:0,last:0});return ppl.get(id)};
@@ -382,7 +393,10 @@ function adminHtml(){
   const wk=Date.now()-7*864e5;const act=[...ppl.values()].filter(p=>p.last>wk).length;
   const rows=[...ppl.entries()].map(([id,p])=>`<div class="row small" style="justify-content:space-between;flex-wrap:nowrap"><span style="min-width:0">${dot(id)} ${esc(name(id))}</span><span style="text-align:right">${p.items} komada · posudila ${p.bor}× · posudili od nje ${p.lent}×${p.late?' · kasni '+p.late:''}${p.last?' · zadnje '+fmt(iso(new Date(p.last))):''}</span></div>`).join('');
   return `<div class="card"><h3>Analitika (samo vlasnica)</h3><dl><dt>Ormari</dt><dd>${S.closets.length}</dd><dt>Osobe</dt><dd>${ppl.size} (aktivno ovaj tjedan: ${act})</dd><dt>Komadi</dt><dd>${S.items.filter(i=>!i.wish).length} (želja: ${S.items.filter(i=>i.wish).length})</dd><dt>Posudbe</dt><dd>${S.bookings.length} (vraćeno ${S.bookings.filter(b=>b.returnedAt).length})</dd><dt>Najviše vrsta</dt><dd>${topCat}</dd><dt>Najtraženije</dt><dd>${most}</dd></dl>${rows}
-  <p class="small" style="margin:0">Vidiš podatke iz ormara u kojima si i ti. Emailove ne mogu prikazati: dostupni su samo osobama iz iste organizacije, a prijateljice su gošće.</p></div>`}
+  ${S.adminUsers?usersHtml():'<p class="small" style="margin:0">Vidiš podatke iz ormara u kojima si i ti.</p>'}</div>`}
+function usersHtml(){
+  const d=x=>x?fmt(iso(new Date(x))):'—';
+  return `<h3 style="margin-top:6px">Registrirane osobe (${S.adminUsers.length})</h3>`+S.adminUsers.map(u=>`<div class="small" style="padding:6px 0;border-top:1px solid var(--line)"><b style="color:var(--ink)">${esc(u.user_name||'—')}</b> · ${esc(u.user_email)}<br>komada ${u.n_items} · želja ${u.n_wishes} · rezervacija ${u.n_bookings}<br>registrirana ${d(u.joined)} · zadnja prijava ${d(u.last_login)}</div>`).join('')+'<p class="small" style="margin:6px 0 0">Vidiš ime, email i brojke. Sadržaj komada koje osobe ne dijele ne vidiš.</p>'}
 function viewClosets(){
   let h=`<div class="card"><h2>Ormari prijateljica</h2><p class="small" style="margin:0">Odaberi prijateljicu da vidiš što dijeli.</p></div>`;
   if(!S.closets.length)return h+`<div class="empty"><h3>Još nisi ni u jednom ormaru</h3><p class="small">Napravi novi ili upiši kod koji ti je poslala prijateljica.</p><button class="btn primary" data-act="gotab-p">Idi na profil</button></div>`;
@@ -413,6 +427,7 @@ Object.assign(DICT,{'Sve posudbe':'All loans','Posudila sam':'I borrowed','Posud
 Object.assign(DICT,{'Analitika (samo vlasnica)':'Analytics (owner only)','Ormari':'Closets','Osobe':'People','Komadi':'Items','Posudbe':'Loans','Najviše vrsta':'Top types','Najtraženije':'Most requested','Vidiš podatke iz ormara u kojima si i ti. Emailove ne mogu prikazati: dostupni su samo osobama iz iste organizacije, a prijateljice su gošće.':'You see data from closets you’re in. Emails can’t be shown: they’re only available to people in the same organisation, and your friends are guests.'});
 Object.assign(DICT,{'Upute':'Help','Preskoči':'Skip','Natrag':'Back','Dalje':'Next','Gotovo':'Done'});
 Object.assign(DICT,{'Profil':'Profile','Ormari prijateljica':'Friends’ closets','Odaberi prijateljicu da vidiš što dijeli.':'Pick a friend to see what she shares.','Idi na profil':'Go to profile','Ne dijeli još nijedan komad.':'Doesn’t share any items yet.','Još nema prijateljica u ovom ormaru. Pošalji im kod iz profila.':'No friends in this closet yet. Send them the code from your profile.'});
+Object.assign(DICT,{'Odjava':'Sign out','Registrirane osobe':'Registered people'});
 const MON=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'];
 const DUE=t=>t.replace(/^rok je za (\d+) dana$/,'due in $1 days').replace(/^rok je bio (.+)$/,'was due $1').replace('rok je danas','due today').replace('rok je sutra','due tomorrow');
 const RULES=[
@@ -699,7 +714,8 @@ async function mkCloset(){
 async function joinCloset(){
   const code=$('#c-code').value.trim().toUpperCase();const m=$('#cmsg');
   if(!/^[A-Z0-9]{6}$/.test(code)){m.textContent='Kod ima 6 znakova.';return}
-  try{const ref=S.db.doc('closets/'+code);const s=await ref.get();if(!s.exists){m.textContent='Taj kod ne postoji.';return}
+  try{if(S.db.join){const r=await S.db.join(code);if(!r){m.textContent='Taj kod ne postoji.';return}if(r.already){m.textContent='Već si u tom ormaru.';return}toast('Pridružila si se: '+r.name);return}
+    const ref=S.db.doc('closets/'+code);const s=await ref.get();if(!s.exists){m.textContent='Taj kod ne postoji.';return}
     const mem=s.data().members||[];if(mem.includes(S.uid)){m.textContent='Već si u tom ormaru.';return}
     await ref.update({members:[...mem,S.uid]});toast('Pridružila si se: '+s.data().name)}
   catch(e){m.textContent='Nije uspjelo, pokušaj ponovo.'}}
@@ -751,6 +767,7 @@ document.addEventListener('click',async e=>{
     case'queue':case'unqueue':{const it=itemById(id);if(!it)return;const q=(it.queue||[]).filter(u=>u!==S.uid);if(a.dataset.act==='queue')q.push(S.uid);
       try{await S.db.doc('items/'+id).update({queue:q});it.queue=q;if(!$('#modal').hidden&&a.dataset.act==='queue')itemDetail(id);else if(!$('#modal').hidden)itemDetail(id);toast(a.dataset.act==='queue'?'Javit ćemo ti kad bude slobodno':'Izašla si iz reda');render()}catch(x){toast('Nije uspjelo')}break}
     case'export':exportCsv();break;
+    case'logout':if(window.ORMA)await ORMA.signOut();break;
     case'state':{const v=a.dataset.v;const it=itemById(id);try{await S.db.doc('items/'+id).update({state:v});if(it)it.state=v;itemDetail(id)}catch(x){toast('Nije uspjelo')}break}
     case'gotit':try{await S.db.doc('items/'+id).update({wish:false});closeModal();toast('Dodano u ormar')}catch(x){toast('Nije uspjelo')}break;
     case'newoutfit':outfitForm();break;
@@ -821,6 +838,7 @@ const snap=(key,map)=>s=>{S[key]=s.docs.map(d=>({id:d.id,...d.data()}));const fi
   S.uid=await user.id();
   if(!S.uid){S.err='Za spremanje podataka treba biti prijavljena.';S.loaded=true;render();return}
   const w=await user.can('data.write');S.canWrite=w!==false;try{S.isOwner=!!(await user.isOwner())}catch(_){}
+  if(S.isOwner&&window.ORMA){try{S.adminUsers=await ORMA.adminUsers()}catch(_){}}
   if(sample){try{const l=await sample.limits();S.aiImg=!!(l&&l.images)}catch(e){}}
   const onErr=e=>{S.err='Podaci se ne mogu učitati ('+(e&&e.code||'greška')+').';S.loaded=true;render()};
   setTimeout(()=>{if(!S.loaded){S.slow=true;render()}},10000);
@@ -830,3 +848,5 @@ const snap=(key,map)=>s=>{S[key]=s.docs.map(d=>({id:d.id,...d.data()}));const fi
   db.collection('outfits').onSnapshot(snap('outfits'),onErr);
 })();
 </script>
+</body>
+</html>
