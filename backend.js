@@ -35,7 +35,7 @@
     '#auth .am{min-height:1.3em;font-size:12px;color:var(--warn,#b3261e)}#auth .am.ok{color:var(--ink,#111)}' +
     '#auth .fine{font-size:11px;color:var(--muted,#76766f);line-height:1.5}' +
     '#auth .lg{align-self:flex-end;font-size:11px}' +
-    '#auth .pwt{position:absolute;right:0;bottom:9px;background:none;border:0;padding:4px 0 4px 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#76766f);text-decoration:underline}';
+    '#auth .pwt{position:absolute;right:0;bottom:8px;background:none;border:0;padding:4px;color:var(--muted,#76766f);display:flex;align-items:center}';
   document.head.appendChild(css);
 
   var authEl = null, inRecovery = false;
@@ -118,12 +118,15 @@
       } catch (e) { say(msgOf(e)); go.disabled = false; }
     });
     authEl.querySelectorAll('input[type=password]').forEach(function (inp) {
-      var lab = inp.parentNode; lab.style.position = 'relative'; inp.style.paddingRight = '84px';
-      var t = document.createElement('button'); t.type = 'button'; t.className = 'pwt'; t.textContent = T('Prikaži', 'Show');
+      var lab = inp.parentNode; lab.style.position = 'relative'; inp.style.paddingRight = '36px';
+      var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var EYEOFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.3 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.3-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+      var t = document.createElement('button'); t.type = 'button'; t.className = 'pwt'; t.innerHTML = EYE;
       t.setAttribute('aria-label', T('Prikaži lozinku', 'Show password'));
       t.addEventListener('click', function () {
         var show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
-        t.textContent = show ? T('Sakrij', 'Hide') : T('Prikaži', 'Show'); inp.focus();
+        t.innerHTML = show ? EYEOFF : EYE;
+        t.setAttribute('aria-label', show ? T('Sakrij lozinku', 'Hide password') : T('Prikaži lozinku', 'Show password')); inp.focus();
       });
       lab.appendChild(t);
     });
