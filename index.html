@@ -189,11 +189,14 @@ a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:cent
 [hidden].tabs,.tabs[hidden],.menubtn[hidden]{display:none!important}
 
 .lp{display:flex;flex-direction:column}
-.lp-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;padding:72px 0 80px;max-width:860px;margin:0 auto}
+.lp-hero{display:flex;flex-direction:column;gap:36px;padding:32px 0 56px}
+.lp-txt{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.lp-img{background:#eceae6}
+.lp-img img{display:block;width:100%;height:auto}
 .lp-kicker{margin:0;font-family:var(--font-display);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
 .lp-hero h2{margin:0;font-size:clamp(34px,6.5vw,76px);line-height:1.06;font-weight:500;text-wrap:balance}
 .lp-lead{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:1.65;color:var(--muted);max-width:620px}
-.lp-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.lp-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
 .btn.lg{padding:16px 34px;min-height:54px;font-size:13px}
 .lp-feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));border-top:1px solid var(--line)}
 .lp-feat>div{padding:40px 28px 44px 0;display:flex;flex-direction:column;gap:12px}
@@ -209,6 +212,10 @@ a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:cent
   .top .wrap{padding-block:22px;padding-left:56px;padding-right:56px}
   .top .brand h1{font-size:40px}
   .lp-feat>div{padding-right:40px}
+  .lp-hero{flex-direction:row;align-items:center;gap:72px;padding:48px 0 88px}
+  .lp-txt{flex:1 1 52%}
+  .lp-img{flex:0 0 40%;max-width:560px}
+  .lp-hero h2{font-size:clamp(40px,4.6vw,68px)}
 }
 
 .lp-rail{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:0 4%;margin:8px 0 56px;border-top:3px solid var(--ink);min-height:120px}
@@ -361,7 +368,7 @@ async function sendMsg(){
   const i=$('#chat-in');const t=i&&i.value.trim();if(!t||!S.chatId||S.chatId==='notif')return;i.value='';S.draft='';
   try{await S.db.collection('messages').add({closet:S.chatId,by:S.uid,text:t.slice(0,500),created:Date.now()})}catch(e){toast('Poruka nije poslana, pokušaj ponovo.');S.draft=t;render()}}
 function guestHtml(){return `<section class="lp">
-<div class="lp-hero"><p class="lp-kicker">Zajednički ormar</p><h2>Ormar koji dijeliš s prijateljicama</h2><p class="lp-lead">ORMA je zajednički ormar. Složi svoj ormar, napravi zajednički ormar s prijateljicama, rezerviraj komad za vikend i prati tko ga je ponio.</p><div class="lp-cta"><button class="btn primary lg" data-act="signup">Registracija</button><button class="btn lg" data-act="login">Prijava</button></div></div>
+<div class="lp-hero"><div class="lp-txt"><p class="lp-kicker">Zajednički ormar</p><h2>Ormar koji dijeliš s prijateljicama</h2><p class="lp-lead">ORMA je zajednički ormar. Složi svoj ormar, napravi zajednički ormar s prijateljicama, rezerviraj komad za vikend i prati tko ga je ponio.</p><div class="lp-cta"><button class="btn primary lg" data-act="signup">Registracija</button><button class="btn lg" data-act="login">Prijava</button></div></div><div class="lp-img"><img src="img/hero.jpg" alt="Crne drvene vješalice na bijeloj šipki" width="1086" height="1448" fetchpriority="high"></div></div>
 <div class="lp-feat">${[['01','Tvoj ormar','Slikaj komade, upiši veličinu, marku i gdje si ih kupila.'],['02','Zajednički ormari','Uđi s kodom prijateljice i vidi što dijeli.'],['03','Kalendar','Rezerviraj datume. Zauzeti dani su označeni crveno.'],['04','Ti odlučuješ','Prijateljice vide samo komade koje ti podijeliš.']].map(([n,t,d])=>`<div><span class="lp-n">${n}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
 <div class="lp-end"><h2>Spremna za zajednički ormar?</h2><button class="btn primary lg" data-act="signup">Napravi račun</button></div>
 <footer class="lp-foot">ORMA</footer></section>`}
