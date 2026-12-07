@@ -146,6 +146,38 @@ dd{margin:0;overflow-wrap:anywhere}
   .grid{grid-template-columns:repeat(4,1fr);gap:32px 18px}
 }
 @media (min-width:1300px){.grid{grid-template-columns:repeat(5,1fr)}}
+
+.pdp{display:flex;flex-direction:column;gap:16px}
+.pdp-back{align-self:flex-start}
+.pdp-cols{display:flex;flex-direction:column;gap:22px}
+.pdp-gw{position:relative}
+.pdp-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;background:#f1f3f0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pdp-g::-webkit-scrollbar{display:none}
+.pdp-ph{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#f1f3f0}
+.pdp-ph img{width:100%;height:100%;object-fit:contain;display:block}
+.pdp-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.pdp-dots span{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.pdp-dots span.on{background:var(--ink)}
+.pdp-info{display:flex;flex-direction:column;gap:20px;min-width:0}
+.pdp-brand{font-family:var(--font-display);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.pdp-title{font-size:26px;line-height:1.2;margin:0;font-weight:500}
+.pdp-spec{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.pdp-spec div{display:flex;flex-direction:column;gap:3px;padding:14px 0;border-bottom:1px solid var(--line)}
+.pdp-spec div:nth-child(odd){padding-right:12px}
+.pdp-spec span,.pdp-h{font-family:var(--font-display);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.pdp-h{margin-bottom:8px}
+.pdp-spec b{font-weight:500;font-size:15px}
+.pdp-chip{border:1px solid var(--line);padding:6px 12px;font-size:13px}
+.pdp-actions{display:flex;gap:10px;flex-wrap:wrap}
+.pdp-actions .btn.primary{flex:1 1 180px}
+.pdp-del{align-self:flex-start}
+a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+@media (min-width:900px){
+  .pdp-cols{flex-direction:row;gap:56px;align-items:flex-start}
+  .pdp-gw{flex:0 0 46%;position:sticky;top:96px}
+  .pdp-info{flex:1}
+  .pdp-title{font-size:32px}
+}
 </style>
 </head>
 <body>
@@ -242,6 +274,7 @@ ICON.ormari=ICON.prijateljice;
 ICON.prijateljice='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.8 3.7-6 7-6s6.2 2.2 7 6"/></svg>';
 ICON.outfiti='<svg viewBox="0 0 24 24"><path d="M12 4 3.5 8.5 12 13l8.5-4.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/></svg>';
 
+document.addEventListener('scroll',e=>{const g=e.target;if(g&&g.id==='pdp-g'){const n=Math.round(g.scrollLeft/g.clientWidth);document.querySelectorAll('#pdp-dots span').forEach((d,k)=>d.classList.toggle('on',k===n))}},true);
 const qv0=sel=>[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})||null;
 const qv=sel=>qv0(sel)||(/data-tab/.test(sel)?qv0('.menubtn'):null);
 function render(){saveFlt();
@@ -249,6 +282,7 @@ function render(){saveFlt();
   let body='';
   if(S.err)body+=`<p class="msg">${esc(S.err)}</p><button class="btn sm" data-act="reload">Pokušaj ponovo</button>`;
   if(!S.loaded)body+=`<div class="empty"><h3>Učitavam ormar…</h3><p class="small">${S.slow?'Podaci se još ne mogu dohvatiti. Provjeri vezu.':'Samo trenutak.'}</p>${S.slow?'<button class="btn sm" data-act="reload">Pokušaj ponovo</button>':''}</div>`;
+  else if(S.detail&&itemById(S.detail))body+=itemPage(itemById(S.detail));
   else if(S.tab==='ormar')body+=viewOrmar();
   else if(S.tab==='ormari')body+=viewClosets();
   else if(S.tab==='trazi')body+=viewFind();
@@ -450,7 +484,7 @@ let LANG='hr';try{LANG=localStorage.getItem('lang')==='en'?'en':'hr'}catch(_){}
 document.documentElement.lang=LANG;
 const AIL=()=>LANG==='en'?'in English':'na hrvatskom';
 const DICT={'Kupnja':'Purchase','Gdje kupiti':'Where to buy','Kada je kupljeno':'Bought on','Cijena (€)':'Price (€)','Gdje je kupljeno':'Bought at','npr. 29,99':'e.g. 29.99','Npr. Zara, City Center one Split':'e.g. Zara, City Center one Split','Neobavezno. Ako znaš gdje i po kojoj cijeni, prijateljice mogu kupiti isti komad. Link gore se prikazuje kao poveznica za kupnju.':'Optional. If you know where and for how much, friends can buy the same piece. The link above is shown as the buy link.','Ti':'You','Netko':'Someone',"Naš ormar": "Our Closet", "Tvoj ormar i ormari prijateljica": "Your closet and your friends’ closets", "Ormar": "Closet", "Outfiti": "Outfits", "Pronađi": "Find", "Kalendar": "Calendar", "Ekipa": "Crew", "+ Komad": "+ Item", "+ Nova": "+ New", "+ Rezervacija": "+ Booking", "+ Želja": "+ Wish", "Komadi": "Items", "Lista želja": "Wishlist", "Traži po nazivu, boji, marki": "Search by name, colour, brand", "Pretraga": "Search", "Filteri": "Filters", "Sve": "All", "Moje": "Mine", "Prijateljica": "Friend", "Sve vrste": "All types", "Veličina": "Size", "Boja": "Colour", "Sezona": "Season", "Vrsta": "Type", "Marka": "Brand", "Namjena": "Use", "Stanje": "Status", "Stanje:": "Status:", "Vlasnica": "Owner", "Napomena": "Note", "Link": "Link", "Dijeli se": "Shared", "Da": "Yes", "Ne, vidiš samo ti": "No, only you can see it", "Vide je i prijateljice": "Friends can see it", "Majica": "T-shirt", "Košulja": "Shirt", "Hlače": "Trousers", "Suknja": "Skirt", "Haljina": "Dress", "Jakna": "Jacket", "Džemper": "Sweater", "Obuća": "Shoes", "Torba": "Bag", "Dodaci": "Accessories", "Sport": "Sport", "Cijela godina": "All year", "Ljeto": "Summer", "Zima": "Winter", "Proljeće/jesen": "Spring/autumn", "Svaki dan": "Everyday", "Vani": "Outdoors", "Posao": "Work", "Izlazak": "Going out", "Skijanje": "Skiing", "Plaža": "Beach", "Putovanje": "Travel", "Crna": "Black", "Bijela": "White", "Siva": "Grey", "Bež": "Beige", "Smeđa": "Brown", "Crvena": "Red", "Roza": "Pink", "Narančasta": "Orange", "Žuta": "Yellow", "Zelena": "Green", "Plava": "Blue", "Tamnoplava": "Navy", "Ljubičasta": "Purple", "Traper": "Denim", "Šarena": "Multicolour", "Metalik": "Metallic", "Ostalo": "Other", "Slova": "Letters", "Brojevi odjeće": "Clothing numbers", "Univerzalna": "One size", "Odaberi": "Select", "Spremno": "Ready", "U pranju": "Being washed", "Treba popraviti": "Needs repair", "Siječanj": "January", "Veljača": "February", "Ožujak": "March", "Travanj": "April", "Svibanj": "May", "Lipanj": "June", "Srpanj": "July", "Kolovoz": "August", "Rujan": "September", "Listopad": "October", "Studeni": "November", "Prosinac": "December", "Pon": "Mon", "Uto": "Tue", "Sri": "Wed", "Čet": "Thu", "Pet": "Fri", "Sub": "Sat", "Ned": "Sun", "Prethodni mjesec": "Previous month", "Sljedeći mjesec": "Next month", "Glavna navigacija": "Main navigation", "Podsjetnici": "Reminders", "Vraćeno": "Returned", "Otkaži": "Cancel", "Obriši": "Delete", "Uredi": "Edit", "Zatvori": "Close", "Spremi": "Save", "Detalji": "Details", "Rezerviraj": "Book", "Dobila sam ga": "I got it", "Izađi": "Leave", "Kopiraj kod": "Copy code", "Napravi": "Create", "Pridruži se": "Join", "Od": "From", "Do": "To", "Učitavam ormar…": "Loading closet…", "Samo trenutak.": "Just a moment.", "Podaci se još ne mogu dohvatiti. Provjeri vezu.": "Data can’t be loaded yet. Check your connection.", "Imaš samo pregled. Za dodavanje i rezervacije traži pristup kao Contributor.": "You have view-only access. Ask for Contributor access to add items and book.", "Lista želja je prazna": "Wishlist is empty", "Dodaj komad koji želiš, s linkom ako ga imaš.": "Add something you want, with a link if you have one.", "Dodaj komad koji želiš i označi da je to želja. Prijateljice će ga vidjeti.": "Add a piece you want and mark it as a wish. Your friends will see it.", "Dodaj želju": "Add wish", "Komadi koje želite. Prijateljice vide što ti treba.": "Pieces you want. Friends can see what you need.", "Ormar je prazan": "Closet is empty", "Dodaj prvi komad": "Add first item", "Dodaj prvi komad: slikaj ga, upiši veličinu i označi dijeli li se s prijateljicama. Claude može predložiti vrstu, boju i sezonu sa slike.": "Add your first item: take a photo, pick the size and choose whether to share it with friends. Claude can suggest type, colour and season from the photo.", "Ništa se ne podudara": "No matches", "Promijeni filter ili pretragu.": "Change the filter or search.", "Kombinacije": "Outfits", "Složi outfit od svojih i tuđih komada, na primjer za vikend ili putovanje.": "Put together outfits from your pieces and your friends’, e.g. for a weekend or a trip.", "Još nema kombinacija": "No outfits yet", "Složi prvu od komada iz ormara.": "Build your first one from items in the closet.", "Nova kombinacija": "New outfit", "Naziv": "Name", "Naziv (neobavezno)": "Name (optional)", "Prilika": "Occasion", "Odaberi komade": "Choose items", "Komad": "Item", "Sve je slobodno": "All available", "Nešto od toga je posuđeno ili nije spremno": "Some of it is borrowed or not ready", "Komadi su obrisani": "Items were deleted", "Upiši naziv kombinacije.": "Enter an outfit name.", "Odaberi barem dva komada.": "Choose at least two items.", "Kombinacija spremljena": "Outfit saved", "Pronađi komad": "Find an item", "Zalijepi ili odaberi screenshot s Pinteresta ili s bilo kuda. Claude traži najsličnije komade u ormarima prijateljica i kaže tko ga ima, koja je veličina i je li slobodan.": "Paste or choose a screenshot from Pinterest or anywhere. Claude looks for the most similar pieces in your friends’ closets and tells you who has it, the size and whether it’s free.", "Zalijepi kopiranu sliku ovdje": "Paste the copied image here", "Zalijepi sliku": "Paste image", "Galerija": "Gallery", "Odaberi sliku": "Choose image", "Dugo pritisni polje i odaberi Zalijepi. Ili odaberi sliku iz galerije.": "Long-press the field and choose Paste. Or pick an image from your gallery.", "Odabrani screenshot": "Selected screenshot", "Pronađi u ormarima": "Find in closets", "Tražim…": "Searching…", "Na slici:": "In the photo:", "Nema sličnog komada": "No similar item", "Nitko od vas trenutno nema ništa slično. Možda je vrijeme za kupnju.": "None of you has anything similar right now. Maybe time to shop.", "Nitko nema ništa slično.": "Nobody has anything similar.", "Traženje po slici trenutačno nije dostupno u ovom prikazu.": "Search by image isn’t available in this view right now.", "Nadolazeće i nevraćeno": "Upcoming and not returned", "Rezervacije": "Bookings", "Još nema rezervacija. Rezerviraj komad prije nego ga netko drugi ponese.": "No bookings yet. Book an item before someone else takes it.", "Taj dan nema rezervacija.": "No bookings that day.", "Nova rezervacija": "New booking", "Slobodno": "Available", "Posuđeno do": "Borrowed until", "Zajednički ormari": "Shared closets", "Napravi ormar, pošalji kod prijateljicama i svaka od vas odabere koje komade dijeli.": "Create a closet, send the code to friends and each of you chooses which pieces to share.", "Još nisi ni u jednom ormaru": "You’re not in any closet yet", "Napravi novi ili upiši kod koji ti je poslala prijateljica.": "Create a new one or enter a code a friend sent you.", "Novi ormar": "New closet", "Npr. Ekipa iz Splita": "e.g. The Split crew", "Pridruži se kodom": "Join with a code", "Kod od 6 znakova": "6-character code", "Novi komad": "New item", "Uredi komad": "Edit item", "Link na trgovinu (ako ga imaš)": "Store link (if you have one)", "https://": "https://", "Popuni iz linka": "Fill in from link", "Claude čita samo adresu linka (naziv, marku), ne i samu stranicu. Sliku na trgovini dugo pritisni, odaberi Kopiraj slike i zalijepi je ovdje, ili je dodaj ispod.": "Claude only reads the link address (name, brand), not the page itself. Long-press the image in the store, choose Copy image and paste it here, or add it below.", "Prepoznaj sa slike": "Recognise from photo", "Dodaj sliku": "Add photo", "Zamijeni sliku": "Replace photo", "Slika komada": "Item photo", "Povuci sliku da namjestiš kadar. Komad neka bude na sredini.": "Drag the photo to frame it. Keep the item in the middle.", "Zumiraj": "Zoom", "Ukloni pozadinu": "Remove background", "Osjetljivost uklanjanja": "Removal sensitivity", "Uklanjanje radi kad je pozadina jednobojna, na primjer studijska slika na webshopu. Šarenu pozadinu ne može maknuti.": "Removal works when the background is a single colour, e.g. a studio shot from a web shop. It can’t remove a busy background.", "Ako ostane prazno, nazove se po boji i vrsti": "If left empty, it’s named by colour and type", "Dijelim s prijateljicama": "Share with friends", "Ovo je želja, još ga nemam": "This is a wish, I don’t own it yet", "Provjeri prijedlog i ispravi što treba.": "Check the suggestion and fix what’s needed.", "Provjeri prijedlog i odaberi veličinu.": "Check the suggestion and pick a size.", "Čitam link…": "Reading link…", "Slično u ormarima": "Similar in closets", "Dodano u ormar": "Added to closet", "Spremljeno": "Saved", "Obrisano": "Deleted", "Rezervirano": "Booked", "Rezervacija otkazana": "Booking cancelled", "Označeno kao vraćeno": "Marked as returned", "Kod kopiran": "Code copied", "Izašla si iz ormara": "You left the closet", "Slika zalijepljena": "Photo pasted", "Nije uspjelo": "Failed", "Nije uspjelo, pokušaj ponovo.": "Failed, please try again.", "Odaberi datume.": "Choose dates.", "Datum \"Do\" ne može biti prije \"Od\".": "“To” date can’t be before “From”.", "Već rezervirano:": "Already booked:", "Komad je u pranju, pokušaj kasnije.": "This item is being washed, try later.", "Komad treba popraviti pa se ne može rezervirati.": "This item needs repair so it can’t be booked.", "Upiši naziv ormara.": "Enter a closet name.", "Kod ima 6 znakova.": "The code has 6 characters.", "Taj kod ne postoji.": "That code doesn’t exist.", "Već si u tom ormaru.": "You’re already in that closet.", "Pridružila si se:": "You joined:", "Ormar je napravljen. Kod:": "Closet created. Code:", "Kod:": "Code:", "Odaberi vrstu komada.": "Choose the item type.", "Zalijepi link na komad.": "Paste a link to the item.", "Link mora počinjati s https://": "Link must start with https://", "Pozadina nije jednobojna. Probaj sliku s običnom pozadinom.": "The background isn’t a single colour. Try a photo with a plain background.", "Nisi dopustila korištenje Claudea na ovoj stranici.": "You didn’t allow Claude on this page.", "Previše zahtjeva, pokušaj malo kasnije.": "Too many requests, try again a bit later.", "Slika nije prihvaćena, probaj drugu.": "The image wasn’t accepted, try another.", "Nisam uspjela pročitati odgovor, pokušaj ponovo.": "Couldn’t read the answer, please try again.", "Nešto je pošlo po zlu, pokušaj ponovo.": "Something went wrong, please try again.", "Slika se ne može pročitati, probaj drugu.": "The image can’t be read, try another.", "Prvo dodaj komade u ormar.": "Add items to the closet first.", "Spremanje nije uspjelo, pokušaj ponovo.": "Saving failed, please try again.", "Brisanje nije uspjelo.": "Deleting failed.", "Rezervacija nije uspjela, pokušaj ponovo.": "Booking failed, please try again.", "Baza je puna. Obriši neke komade.": "Storage is full. Delete some items.", "Za spremanje podataka treba biti prijavljena.": "You need to be signed in to save data.", "Stranica radi samo unutar Claudea.": "This page only works inside Claude.", "Komadi su obrisani.": "Items were deleted.", "Pokušaj ponovo.": "Try again.", "Zalijepi": "Paste", "Dodaj": "Add"};
-Object.assign(DICT,{'Automatski izreži komad':'Cut out item automatically','Režem… prvi put traje dulje':'Cutting… first time takes longer','Izrezano ✓':'Cut out ✓','Automatsko izrezivanje nije uspjelo. Provjeri vezu i probaj ponovo.':'Automatic cut-out failed. Check your connection and try again.','Počni tipkati, npr. zar…':'Start typing, e.g. zar…','ili upiši svoju marku':'or type your own brand',"Poništi": "Undo", "Vraćeno nazad": "Restored", "Pokušaj ponovo": "Try again", "Poredak": "Sort", "Najnovije": "Newest", "Abecedno": "A–Z", "Najviše posuđivano": "Most borrowed", "Očisti filtere": "Clear filters", "Više slika": "More photos", "Dodajem slike…": "Adding photos…", "Novi komad": "New item", "Kako krenuti": "Getting started", "Sakrij": "Hide", "Napravi zajednički ormar": "Create a shared closet", "Dodaj prvi komad": "Add your first item", "Pozovi prijateljicu kodom": "Invite a friend with the code", "Dodaj": "Add", "Pozovi": "Invite", "Pozovi prijateljicu": "Invite a friend", "Poziv kopiran, zalijepi ga prijateljici": "Invite copied, paste it to your friend", "Vraćanje komada": "Returning item", "Kako je komad? (neobavezno)": "How was it? (optional)", "Npr. malo veliko u struku, savršeno za izlazak": "e.g. a bit big at the waist, perfect for going out", "Označi kao vraćeno": "Mark as returned", "Poruke": "Messages", "Još nema poruka.": "No messages yet.", "Nova poruka": "New message", "Npr. dolazim po haljinu u petak u 18h": "e.g. coming for the dress on Friday at 6pm", "Pošalji": "Send", "Povijest posudbi": "Borrowing history", "Stani u red": "Join the queue", "Izađi iz reda": "Leave the queue", "Javit ćemo ti kad bude slobodno": "We’ll let you know when it’s free", "Izašla si iz reda": "You left the queue", "Makni": "Remove", "Statistika": "Statistics", "Moji komadi": "My items", "Posudila drugima": "Lent to others", "Posudila od drugih": "Borrowed from others", "Ušteda": "Savings", "Zbroj cijena posuđenih komada, ako je vlasnica upisala cijenu.": "Sum of prices of borrowed items, where the owner entered a price.", "Kopiraj moj popis (CSV)": "Copy my list (CSV)", "Popis kopiran": "List copied", "Moj popis": "My list"});
+Object.assign(DICT,{'← Natrag':'← Back','Tvoj komad':'Your item','Želja':'Wish','Otvori u trgovini ↗':'Open in store ↗','Obriši komad':'Delete item','Podijeljeno s prijateljicama':'Shared with friends','Samo u tvom ormaru, prijateljice ga ne vide':'Only in your closet, friends cannot see it','Stanje':'Condition','Rezervacije':'Bookings','Automatski izreži komad':'Cut out item automatically','Režem… prvi put traje dulje':'Cutting… first time takes longer','Izrezano ✓':'Cut out ✓','Automatsko izrezivanje nije uspjelo. Provjeri vezu i probaj ponovo.':'Automatic cut-out failed. Check your connection and try again.','Počni tipkati, npr. zar…':'Start typing, e.g. zar…','ili upiši svoju marku':'or type your own brand',"Poništi": "Undo", "Vraćeno nazad": "Restored", "Pokušaj ponovo": "Try again", "Poredak": "Sort", "Najnovije": "Newest", "Abecedno": "A–Z", "Najviše posuđivano": "Most borrowed", "Očisti filtere": "Clear filters", "Više slika": "More photos", "Dodajem slike…": "Adding photos…", "Novi komad": "New item", "Kako krenuti": "Getting started", "Sakrij": "Hide", "Napravi zajednički ormar": "Create a shared closet", "Dodaj prvi komad": "Add your first item", "Pozovi prijateljicu kodom": "Invite a friend with the code", "Dodaj": "Add", "Pozovi": "Invite", "Pozovi prijateljicu": "Invite a friend", "Poziv kopiran, zalijepi ga prijateljici": "Invite copied, paste it to your friend", "Vraćanje komada": "Returning item", "Kako je komad? (neobavezno)": "How was it? (optional)", "Npr. malo veliko u struku, savršeno za izlazak": "e.g. a bit big at the waist, perfect for going out", "Označi kao vraćeno": "Mark as returned", "Poruke": "Messages", "Još nema poruka.": "No messages yet.", "Nova poruka": "New message", "Npr. dolazim po haljinu u petak u 18h": "e.g. coming for the dress on Friday at 6pm", "Pošalji": "Send", "Povijest posudbi": "Borrowing history", "Stani u red": "Join the queue", "Izađi iz reda": "Leave the queue", "Javit ćemo ti kad bude slobodno": "We’ll let you know when it’s free", "Izašla si iz reda": "You left the queue", "Makni": "Remove", "Statistika": "Statistics", "Moji komadi": "My items", "Posudila drugima": "Lent to others", "Posudila od drugih": "Borrowed from others", "Ušteda": "Savings", "Zbroj cijena posuđenih komada, ako je vlasnica upisala cijenu.": "Sum of prices of borrowed items, where the owner entered a price.", "Kopiraj moj popis (CSV)": "Copy my list (CSV)", "Popis kopiran": "List copied", "Moj popis": "My list"});
 Object.assign(DICT,{'Sve posudbe':'All loans','Posudila sam':'I borrowed','Posudile od mene':'Borrowed from me','Trenutno posuđeno':'Currently borrowed','Ništa nije posuđeno.':'Nothing is borrowed.','Još nema vraćenih komada.':'No returned items yet.'});
 Object.assign(DICT,{'Analitika (samo vlasnica)':'Analytics (owner only)','Ormari':'Closets','Osobe':'People','Komadi':'Items','Posudbe':'Loans','Najviše vrsta':'Top types','Najtraženije':'Most requested','Vidiš podatke iz ormara u kojima si i ti. Emailove ne mogu prikazati: dostupni su samo osobama iz iste organizacije, a prijateljice su gošće.':'You see data from closets you’re in. Emails can’t be shown: they’re only available to people in the same organisation, and your friends are guests.'});
 Object.assign(DICT,{'Upute':'Help','Preskoči':'Skip','Natrag':'Back','Dalje':'Next','Gotovo':'Done'});
@@ -551,7 +585,7 @@ function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';M={}}
 function setMsg(t,ok){const e=$('#mmsg');if(e){e.textContent=t;e.className='msg'+(ok?' ok':'')}}
 
 function itemForm(it,wishNew){
-  M={id:it?it.id:null,photo:it?it.photo||'':'',blob:null,tags:it?it.tags||[]:[],existing:it||null};
+  M={id:it?it.id:null,photos:it?[...(it.photos||[])]:[],photo:it?it.photo||'':'',blob:null,tags:it?it.tags||[]:[],existing:it||null};
   const sel=(arr,v)=>arr.map(a=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(a)}</option>`).join('');
   const selb=(arr,v,ph)=>`<option value="">${ph}</option>`+(v&&!arr.includes(v)?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'')+arr.map(a=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(a)}</option>`).join('');
   const sizeSel=(v,c)=>sizeOptions(c,v);
@@ -561,6 +595,7 @@ function itemForm(it,wishNew){
   <div id="f-prevbox">${safeImg(M.photo)?`<img class="preview" src="${safeImg(M.photo)}" alt="Slika komada">`:''}</div>
   <div class="row"><label class="btn" style="flex-direction:row;color:var(--ink)">${it&&M.photo?'Zamijeni sliku':'Dodaj sliku'}<input id="f-photo" type="file" accept="image/*" hidden></label>
   ${S.sample&&S.aiImg?'<button class="btn" data-act="scan" id="scanbtn" disabled>Prepoznaj sa slike</button>':''}</div>
+  <div class="small" style="font-weight:500">Još slika (do 4), vidi se kao galerija na stranici komada</div><div class="opts" id="f-morebox"></div><div class="row"><label class="btn" style="flex-direction:row;color:var(--ink)">Dodaj još slika<input id="f-more" type="file" accept="image/*" multiple hidden></label></div>
   <div class="fgrid">
    <label class="full">Naziv (neobavezno)<input type="text" id="f-name" maxlength="60" value="${esc(it&&it.name)}" placeholder="Ako ostane prazno, nazove se po boji i vrsti"></label>
    <label>Vrsta *<select id="f-cat">${selb(CATS,it&&it.category,'Odaberi')}</select></label>
@@ -578,7 +613,7 @@ function itemForm(it,wishNew){
    <label class="full">Stanje<select id="f-state"><option value="">Spremno</option><option value="pranje" ${it&&it.state==='pranje'?'selected':''}>U pranju</option><option value="popravak" ${it&&it.state==='popravak'?'selected':''}>Treba popraviti</option></select></label>
    <div class="full opts"><label><input type="checkbox" id="f-wish" ${(it?it.wish:wishNew)?'checked':''}>Ovo je želja, još ga nemam</label></div>
   </div><p class="msg" id="mmsg" role="status"></p>
-  <button class="btn primary" data-act="saveitem">Spremi</button>`);M.uses=[...((it&&it.uses)||[])];renderUses();refreshAvatar()}
+  <button class="btn primary" data-act="saveitem">Spremi</button>`);M.uses=[...((it&&it.uses)||[])];renderUses();renderMore();refreshAvatar()}
 
 function histHtml(i){
   const all=S.bookings.filter(b=>b.item===i.id);if(!all.length)return '';
@@ -589,20 +624,41 @@ function queueHtml(i,st,mine){
   const inq=(i.queue||[]).includes(S.uid);
   return `<div class="row"><button class="btn sm" data-act="${inq?'unqueue':'queue'}" data-id="${esc(i.id)}">${inq?'Izađi iz reda':'Stani u red'}</button><span class="small">${(i.queue||[]).length?'Čeka u redu: '+(i.queue||[]).length:''}</span></div>`}
 function itemDetail(id){
-  const i=itemById(id);if(!i)return;const st=status(i.id);const img=safeImg(i.photo);const mine=i.owner===S.uid;
+  const first=S.detail!==id;S.detail=id;const y=window.scrollY;
+  if(first){try{history.pushState({orma:1},'')}catch(_){}}
+  render();window.scrollTo(0,first?0:y)}
+function closeDetail(){S.detail=null;render()}
+window.addEventListener('popstate',()=>{if(S.detail){S.detail=null;render()}});
+function gallery(i){
+  const ph=[i.photo,...(i.photos||[])].map(safeImg).filter(Boolean);
+  if(!ph.length)return `<div class="pdp-g"><div class="pdp-ph"><div class="ph" style="width:100%">${avatar(i)}</div></div></div>`;
+  return `<div class="pdp-gw"><div class="pdp-g" id="pdp-g">${ph.map((u,n)=>`<div class="pdp-ph"><img src="${u}" alt="${esc(i.name)} ${n+1}"></div>`).join('')}</div>${ph.length>1?`<div class="pdp-dots" id="pdp-dots">${ph.map((_,n)=>`<span ${n?'':'class="on"'}></span>`).join('')}</div>`:''}</div>`}
+function itemPage(i){
+  const st=status(i.id);const mine=i.owner===S.uid;
   const bs=S.bookings.filter(b=>b.item===i.id&&!b.returnedAt).sort((a,b)=>a.from<b.from?-1:1);
   const link=safeLink(i.link);
-  openModal(`<div class="row" style="justify-content:space-between"><h2>${esc(i.name)}</h2><button class="btn sm" data-act="close">Zatvori</button></div>
-  ${img?`<img class="preview" src="${img}" alt="${esc(i.name)}">`:`<div class="ph" style="max-width:200px;border-radius:12px;align-self:center;width:100%">${avatar(i)}</div>`}
-  ${i.wish?'':`<span class="pill ${st.kind}">${esc(st.text)}</span>`}
-  <dl><dt>Vlasnica</dt><dd>${dot(i.owner)} ${esc(name(i.owner))}</dd><dt>Vrsta</dt><dd>${esc(i.category||'')}</dd><dt>Veličina</dt><dd>${esc(i.size||'nije upisana')}</dd>
-  ${i.color?`<dt>Boja</dt><dd>${esc(i.color)}</dd>`:''}${i.brand?`<dt>Marka</dt><dd>${esc(i.brand)}</dd>`:''}<dt>Sezona</dt><dd>${esc(i.season||'')}</dd>
-  ${(i.uses||[]).length?`<dt>Namjena</dt><dd>${esc(i.uses.join(', '))}</dd>`:''}${link?`<dt>Gdje kupiti</dt><dd><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link.replace(/^https:\/\//,'').slice(0,40))}</a></dd>`:''}
-  ${(i.bought||i.shop||i.price||link)?`<dt>Kupnja</dt><dd>${[i.shop?esc(i.shop):'',i.bought?'kupljeno '+fmt(i.bought):'',i.price?esc(i.price)+' €':''].filter(Boolean).join(' · ')||'—'}</dd>`:''}${i.note?`<dt>Napomena</dt><dd>${esc(i.note)}</dd>`:''}${mine?`<dt>Dijeli se</dt><dd>${i.shared?'Da':'Ne, vidiš samo ti'}</dd>`:''}</dl>
-  ${i.wish?similarHtml(i):''}${histHtml(i)}${queueHtml(i,st,mine)}${bs.length?`<div><b>Rezervacije</b>${bs.map(b=>`<div class="row small" style="justify-content:space-between"><span>${dot(b.by)} ${esc(name(b.by))} · ${fmt(b.from)}${b.to!==b.from?' – '+fmt(b.to):''}</span><span class="row">${(mine||b.by===S.uid)?`<button class="btn sm" data-act="msg" data-id="${esc(b.id)}">Poruke${(b.chat||[]).length?' ('+b.chat.length+')':''}</button>`:''}${(mine||b.by===S.uid)&&S.canWrite&&b.from<=iso(new Date())?`<button class="btn sm" data-act="return" data-id="${esc(b.id)}">Vraćeno</button>`:''}</span></div>`).join('')}</div>`:''}
-  <p class="msg" id="mmsg" role="status"></p>
-  ${mine&&S.canWrite&&!i.wish?`<div class="row"><span class="small">Stanje:</span>${[['','Spremno'],['pranje','U pranju'],['popravak','Treba popraviti']].map(([v,l])=>`<button class="chip" data-act="state" data-id="${esc(i.id)}" data-v="${v}" aria-pressed="${(i.state||'')===v}">${l}</button>`).join('')}</div>`:''}
-  <div class="row">${S.canWrite&&!i.wish?`<button class="btn primary" data-act="book" data-id="${esc(i.id)}">Rezerviraj</button>`:''}${mine&&S.canWrite?`<button class="btn" data-act="edit" data-id="${esc(i.id)}">Uredi</button><button class="btn warn" data-act="del" data-id="${esc(i.id)}">Obriši</button>${i.wish?`<button class="btn primary" data-act="gotit" data-id="${esc(i.id)}">Dobila sam ga</button>`:''}`:''}</div>`)}
+  const spec=[['Vrsta',i.category],['Veličina',i.size||'nije upisana'],['Boja',i.color],['Sezona',i.season]].filter(x=>x[1]);
+  const buy=[i.shop?esc(i.shop):'',i.bought?'kupljeno '+fmt(i.bought):'',i.price?esc(i.price)+' €':''].filter(Boolean).join(' · ');
+  return `<div class="pdp">
+  <button class="btn sm pdp-back" data-act="back">← Natrag</button>
+  <div class="pdp-cols">
+  ${gallery(i)}
+  <div class="pdp-info">
+    ${i.brand?`<div class="pdp-brand">${esc(i.brand)}</div>`:''}
+    <h2 class="pdp-title">${esc(i.name)}</h2>
+    <div class="row" style="gap:12px">${i.wish?'<span class="pill">Želja</span>':`<span class="pill ${st.kind}">${esc(st.text)}</span>`}<span class="small">${dot(i.owner)} ${mine?'Tvoj komad':'Vlasnica: '+esc(name(i.owner))}</span></div>
+    <div class="pdp-spec">${spec.map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>
+    ${(i.uses||[]).length?`<div><div class="pdp-h">Namjena</div><div class="opts">${i.uses.map(u=>`<span class="pdp-chip">${esc(u)}</span>`).join('')}</div></div>`:''}
+    ${i.note?`<div><div class="pdp-h">Napomena</div><p style="margin:0">${esc(i.note)}</p></div>`:''}
+    ${(buy||link)?`<div class="pdp-buy"><div class="pdp-h">Kupnja</div>${buy?`<p style="margin:0 0 8px">${buy}</p>`:''}${link?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Otvori u trgovini ↗</a>`:''}</div>`:''}
+    ${mine?`<p class="small" style="margin:0">${i.shared?'Podijeljeno s prijateljicama':'Samo u tvom ormaru, prijateljice ga ne vide'}</p>`:''}
+    <div class="pdp-actions">${S.canWrite&&!i.wish?`<button class="btn primary" data-act="book" data-id="${esc(i.id)}">Rezerviraj</button>`:''}${mine&&S.canWrite?`<button class="btn" data-act="edit" data-id="${esc(i.id)}">Uredi</button>${i.wish?`<button class="btn primary" data-act="gotit" data-id="${esc(i.id)}">Dobila sam ga</button>`:''}`:''}</div>
+    ${i.wish?similarHtml(i):''}${histHtml(i)}${queueHtml(i,st,mine)}
+    ${bs.length?`<div><div class="pdp-h">Rezervacije</div>${bs.map(b=>`<div class="row small" style="justify-content:space-between"><span>${dot(b.by)} ${esc(name(b.by))} · ${fmt(b.from)}${b.to!==b.from?' – '+fmt(b.to):''}</span><span class="row">${(mine||b.by===S.uid)?`<button class="btn sm" data-act="msg" data-id="${esc(b.id)}">Poruke${(b.chat||[]).length?' ('+b.chat.length+')':''}</button>`:''}${(mine||b.by===S.uid)&&S.canWrite&&b.from<=iso(new Date())?`<button class="btn sm" data-act="return" data-id="${esc(b.id)}">Vraćeno</button>`:''}</span></div>`).join('')}</div>`:''}
+    ${mine&&S.canWrite&&!i.wish?`<div><div class="pdp-h">Stanje</div><div class="row">${[['','Spremno'],['pranje','U pranju'],['popravak','Treba popraviti']].map(([v,l])=>`<button class="chip" data-act="state" data-id="${esc(i.id)}" data-v="${v}" aria-pressed="${(i.state||'')===v}">${l}</button>`).join('')}</div></div>`:''}
+    ${mine&&S.canWrite?`<button class="btn warn pdp-del" data-act="del" data-id="${esc(i.id)}">Obriši komad</button>`:''}
+    <p class="msg" id="mmsg" role="status"></p>
+  </div></div></div>`}
 
 function bookForm(pre){
   const vis=visibleItems();if(!vis.length){toast('Prvo dodaj komade u ormar.');return}
@@ -632,6 +688,7 @@ function renderBrands(show){
   sg.innerHTML=l.map(b=>`<label style="cursor:pointer"><button type="button" data-brandpick="${esc(b)}" style="border:0;background:none;padding:0">${esc(b)}</button></label>`).join('')+(k?'<span class="small" style="align-self:center">ili upiši svoju marku</span>':'')}
 function updateSizes(){const c=document.getElementById('f-cat'),z=document.getElementById('f-size');if(!c||!z)return;let v=z.value;const shoe=c.value==='Obuća';if(v&&shoe!==z.dataset.shoe==='1'&&z.dataset.shoe!==undefined)v='';z.dataset.shoe=shoe?'1':'0';z.innerHTML=sizeOptions(c.value,v);if(v&&z.value!==v&&!z.querySelector('option[selected]'))z.value='';const ok=[...z.options].find(o=>o.value===v&&!o.hasAttribute('data-x'));if(v&&c.value==='Torba'||c.value==='Dodaci'){if(!['Univerzalna',...SIZES['Slova']].includes(v))z.innerHTML=sizeOptions(c.value,'')}}
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+function renderMore(){const b=$('#f-morebox');if(!b)return;b.innerHTML=(M.photos||[]).map((u,n)=>`<span style="position:relative;display:inline-block"><img src="${safeImg(u)}" alt="" style="width:64px;height:84px;object-fit:cover;display:block"><button type="button" data-rmphoto="${n}" aria-label="Ukloni" style="position:absolute;top:0;right:0;background:var(--bg);border:1px solid var(--ink);width:22px;height:22px;padding:0">×</button></span>`).join('')}
 function renderUses(){
   const sel=$('#f-usel'),sg=$('#f-usug'),q=$('#f-usq');if(!sel||!sg)return;const u=M.uses||[];
   sel.innerHTML=u.map(x=>`<label style="border-color:var(--ink)">${esc(x)} <button type="button" data-usedel="${esc(x)}" aria-label="Ukloni" style="border:0;background:none;padding:0 0 0 4px">×</button></label>`).join('');
@@ -650,7 +707,7 @@ async function saveItem(){
   let link=g('f-link').value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
   const ex=M.existing;
   const data={owner:ex?ex.owner:S.uid,name:nm,category:g('f-cat').value,color:g('f-color').value.trim(),size:g('f-size').value.trim(),brand:g('f-brand').value.trim(),link,
-    season:g('f-season').value,uses:(M.uses||[]).slice(0,10),tags:M.tags||[],note:g('f-note').value.trim(),bought:g('f-bought').value,shop:g('f-shop').value.trim(),price:g('f-price').value.trim().replace(/[^0-9.,]/g,''),shared:((document.querySelector('input[name=f-vis]:checked')||{value:'share'}).value==='share'),state:g('f-state').value,wish:g('f-wish').checked,photo:M.photo||'',created:ex?ex.created||Date.now():Date.now()};
+    season:g('f-season').value,uses:(M.uses||[]).slice(0,10),tags:M.tags||[],photos:(M.photos||[]).slice(0,4),note:g('f-note').value.trim(),bought:g('f-bought').value,shop:g('f-shop').value.trim(),price:g('f-price').value.trim().replace(/[^0-9.,]/g,''),shared:((document.querySelector('input[name=f-vis]:checked')||{value:'share'}).value==='share'),state:g('f-state').value,wish:g('f-wish').checked,photo:M.photo||'',created:ex?ex.created||Date.now():Date.now()};
   const col=S.db.collection('items');
   try{await (ex?col.doc(ex.id):col.doc()).set(data);closeModal();toast('Spremljeno')}
   catch(e){setMsg(e&&e.code==='quota_exceeded'?'Baza je puna. Obriši neke komade.':'Spremanje nije uspjelo, pokušaj ponovo.')}}
@@ -821,7 +878,7 @@ async function leaveCloset(id){
 async function delItem(id,btn){
   if(!btn.dataset.sure){btn.dataset.sure='1';btn.textContent='Sigurno obrisati?';return}
   const snap0=itemById(id),bk0=S.bookings.filter(b=>b.item===id);
-  try{for(const b of bk0)await S.db.doc('bookings/'+b.id).delete();await S.db.doc('items/'+id).delete();closeModal();
+  try{for(const b of bk0)await S.db.doc('bookings/'+b.id).delete();await S.db.doc('items/'+id).delete();closeModal();S.detail=null;render();
     toast('Obrisano',{label:'Poništi',fn:async()=>{try{if(snap0){const{id:_i,...d}=snap0;await S.db.doc('items/'+id).set(d)}for(const b of bk0){const{id:bi,...d}=b;await S.db.doc('bookings/'+bi).set(d)}toast('Vraćeno nazad')}catch(x){toast('Nije uspjelo')}}})}
   catch(e){setMsg('Brisanje nije uspjelo.')}}
 
@@ -831,10 +888,11 @@ document.addEventListener('click',async e=>{
   if(t.id==='modal'){closeModal();return}
   const mb=t.closest('[data-act="menu"]');if(mb){const m=$('#dmenu');m.hidden=!m.hidden;return}
   {const m=$('#dmenu');if(m&&!m.hidden&&!t.closest('#dmenu'))m.hidden=true}
+  const rp=t.closest('[data-rmphoto]');if(rp){M.photos.splice(+rp.dataset.rmphoto,1);renderMore();return}
   const bp=t.closest('[data-brandpick]');if(bp){const q=$('#f-brand');q.value=bp.dataset.brandpick;q.style.borderBottomColor='';renderBrands(false);return}
   const ua=t.closest('[data-useadd]');if(ua){addUse(ua.dataset.useadd);return}
   const ud=t.closest('[data-usedel]');if(ud){M.uses=(M.uses||[]).filter(x=>x!==ud.dataset.usedel);renderUses();return}
-  const tab=t.closest('[data-tab]');if(tab){S.tab=tab.dataset.tab;render();window.scrollTo(0,0);return}
+  const tab=t.closest('[data-tab]');if(tab){S.detail=null;S.tab=tab.dataset.tab;render();window.scrollTo(0,0);return}
   const w=t.closest('[data-who]');if(w){S.who=w.dataset.who;render();return}
   const c=t.closest('[data-cat]');if(c){S.cat=c.dataset.cat;render();return}
   const d=t.closest('[data-day]');if(d){S.day=d.dataset.day;render();return}
@@ -849,6 +907,7 @@ document.addEventListener('click',async e=>{
     case'edit':itemForm(itemById(id));break;
     case'del':delItem(id,a);break;
     case'close':closeModal();break;
+    case'back':closeDetail();break;
     case'saveitem':saveItem();break;
     case'scan':scan();break;
     case'fromlink':fromLink();break;
@@ -910,6 +969,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-usq
 document.addEventListener('input',e=>{if(e.target.id==='find-box')e.target.value=''});
 document.addEventListener('change',async e=>{
   const t=e.target;
+  if(t.id==='f-more'){const fs=[...t.files];t.value='';M.photos=M.photos||[];for(const f of fs){if(M.photos.length>=4)break;try{M.photos.push((await shrink(f)).url)}catch(_){}}renderMore();return}
   if(t.id==='multi-file'){const fs=[...t.files].slice(0,12);t.value='';if(!fs.length)return;let n=0;toast('Dodajem slike…');
     for(const f of fs){try{const r=await shrink(f);await S.db.collection('items').add({owner:S.uid,name:'Novi komad',category:'',color:'',size:'',brand:'',link:'',season:'',uses:[],tags:[],note:'',bought:'',shop:'',price:'',shared:true,state:'',wish:false,photo:r.url,created:Date.now()+n});n++}catch(x){}}
     toast(n?'Dodano '+n+' komada. Dopuni podatke preko Uredi.':'Nije uspjelo');return}
