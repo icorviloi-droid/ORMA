@@ -135,7 +135,7 @@ dd{margin:0;overflow-wrap:anywhere}
 <script>
 const CATS=['Majica','Košulja','Hlače','Suknja','Haljina','Jakna','Džemper','Obuća','Torba','Dodaci','Sport'];
 const SEASONS=['Cijela godina','Ljeto','Zima','Proljeće/jesen'];
-const USES=['Svaki dan','Vani','Posao','Izlazak','Sport','Skijanje','Plaža'];
+const USES=['Svaki dan','Vani','Posao','Faks','Izlazak','Žurka','Večera','Kafić','Svečano','Vjenčanje','Maturalna','Sport','Teretana','Trčanje','Skijanje','Planina','Plaža','More','Putovanje','Doma','Spavanje','Ljeto','Zima','Proljeće','Jesen','Kiša','Hladno vrijeme','Vruće vrijeme'];
 const COLORS=['Crna','Bijela','Siva','Bež','Smeđa','Crvena','Roza','Narančasta','Žuta','Zelena','Plava','Tamnoplava','Ljubičasta','Traper','Šarena','Metalik'];
 const BRANDS=['Zara','H&M','Bershka','Pull&Bear','Stradivarius','Mango','Massimo Dutti','Reserved','Cropp','Sinsay','Primark','Shein','Nike','Adidas','Puma','Levi\'s','Calzedonia','Tezenis','Intimissimi','Ostalo'];
 const SIZES={'Slova':['XXS','XS','S','M','L','XL','XXL'],'Brojevi odjeće':['32','34','36','38','40','42','44','46','48'],'Obuća':['35','36','37','38','39','40','41','42','43','44','45','46'],'Ostalo':['Univerzalna']};
@@ -428,6 +428,7 @@ Object.assign(DICT,{'Analitika (samo vlasnica)':'Analytics (owner only)','Ormari
 Object.assign(DICT,{'Upute':'Help','Preskoči':'Skip','Natrag':'Back','Dalje':'Next','Gotovo':'Done'});
 Object.assign(DICT,{'Profil':'Profile','Ormari prijateljica':'Friends’ closets','Odaberi prijateljicu da vidiš što dijeli.':'Pick a friend to see what she shares.','Idi na profil':'Go to profile','Ne dijeli još nijedan komad.':'Doesn’t share any items yet.','Još nema prijateljica u ovom ormaru. Pošalji im kod iz profila.':'No friends in this closet yet. Send them the code from your profile.'});
 Object.assign(DICT,{'Odjava':'Sign out','Claude čita samo adresu linka (naziv, marku), ne i samu stranicu. Sliku na trgovini dugo pritisni, odaberi Kopiraj sliku i zalijepi je ovdje, ili je dodaj ispod.':'Claude only reads the link address (name, brand), not the page itself. Long-press the image in the store, choose Copy image and paste it here, or add it below.','Iz adrese linka prepoznajem naziv, marku, vrstu i boju. Cijenu i veličinu upiši sama. Sliku na trgovini dugo pritisni, odaberi Kopiraj sliku i zalijepi je ovdje, ili je dodaj ispod.':'I read the name, brand, type and colour from the link address. Enter the price and size yourself. Long-press the image in the store, choose Copy image and paste it here, or add it below.','Registrirane osobe':'Registered people'});
+Object.assign(DICT,{'Odaberi veličinu.':'Choose a size.','Odaberi boju.':'Choose a colour.','Odaberi marku.':'Choose a brand.','Namjena':'Use','Počni tipkati, npr. lje…':'Start typing, e.g. sum…','Prijedlozi':'Suggestions','Nema prijedloga':'No suggestions','Tko vidi ovaj komad':'Who can see this item','Podijeli s prijateljicama':'Share with friends','Zadrži samo u mom ormaru':'Keep only in my closet','Ti vidiš cijeli svoj ormar. Prijateljice vide samo komade koje podijeliš.':'You see your whole closet. Friends only see the items you share.','Vrsta *':'Type *','Veličina *':'Size *','Boja *':'Colour *','Marka *':'Brand *','Faks':'University','Žurka':'Party','Večera':'Dinner','Kafić':'Café','Svečano':'Formal','Vjenčanje':'Wedding','Maturalna':'Prom','Teretana':'Gym','Trčanje':'Running','Planina':'Mountains','More':'Sea','Putovanje':'Travel','Doma':'At home','Spavanje':'Sleepwear','Ljeto':'Summer','Zima':'Winter','Proljeće':'Spring','Jesen':'Autumn','Kiša':'Rain','Hladno vrijeme':'Cold weather','Vruće vrijeme':'Hot weather'});
 const MON=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'];
 const DUE=t=>t.replace(/^rok je za (\d+) dana$/,'due in $1 days').replace(/^rok je bio (.+)$/,'was due $1').replace('rok je danas','due today').replace('rok je sutra','due tomorrow');
 const RULES=[
@@ -534,21 +535,22 @@ function itemForm(it,wishNew){
   ${S.sample&&S.aiImg?'<button class="btn" data-act="scan" id="scanbtn" disabled>Prepoznaj sa slike</button>':''}</div>
   <div class="fgrid">
    <label class="full">Naziv (neobavezno)<input type="text" id="f-name" maxlength="60" value="${esc(it&&it.name)}" placeholder="Ako ostane prazno, nazove se po boji i vrsti"></label>
-   <label>Vrsta<select id="f-cat">${selb(CATS,it&&it.category,'Odaberi')}</select></label>
-   <label>Veličina<select id="f-size">${sizeSel(it&&it.size)}</select></label>
-   <label>Boja<select id="f-color">${selb(COLORS,it&&it.color,'Odaberi')}</select></label>
-   <label>Marka<select id="f-brand">${selb(BRANDS,it&&it.brand,'Odaberi')}</select></label>
+   <label>Vrsta *<select id="f-cat">${selb(CATS,it&&it.category,'Odaberi')}</select></label>
+   <label>Veličina *<select id="f-size">${sizeSel(it&&it.size)}</select></label>
+   <label>Boja *<select id="f-color">${selb(COLORS,it&&it.color,'Odaberi')}</select></label>
+   <label>Marka *<select id="f-brand">${selb(BRANDS,it&&it.brand,'Odaberi')}</select></label>
    <label>Sezona<select id="f-season">${sel(SEASONS,it&&it.season)}</select></label>
-   <div class="full"><div class="small" style="margin-bottom:4px;font-weight:500">Namjena</div><div class="opts" id="f-uses">${USES.map(u=>`<label><input type="checkbox" value="${esc(u)}" ${it&&(it.uses||[]).includes(u)?'checked':''}>${esc(u)}</label>`).join('')}</div></div>
+   <div class="full" id="f-uses"><label>Namjena<input type="text" id="f-usq" autocomplete="off" autocapitalize="off" placeholder="Počni tipkati, npr. lje…" maxlength="30"></label><div class="opts" id="f-usel" style="margin-top:8px"></div><div class="small" style="margin-top:8px">Prijedlozi</div><div class="opts" id="f-usug" style="margin-top:4px"></div></div>
+   <div class="full"><div class="small" style="margin-bottom:4px;font-weight:500">Tko vidi ovaj komad</div><div class="opts" id="f-vis"><label><input type="radio" name="f-vis" value="share" ${!it||it.shared?'checked':''}>Podijeli s prijateljicama</label><label><input type="radio" name="f-vis" value="private" ${it&&!it.shared?'checked':''}>Zadrži samo u mom ormaru</label></div><p class="small" style="margin:6px 0 0">Ti vidiš cijeli svoj ormar. Prijateljice vide samo komade koje podijeliš.</p></div>
    <div class="full"><h3 style="margin-top:6px">Kupnja</h3><p class="small" style="margin:4px 0 0">Neobavezno. Ako znaš gdje i po kojoj cijeni, prijateljice mogu kupiti isti komad. Link gore se prikazuje kao poveznica za kupnju.</p></div>
    <label>Kada je kupljeno<input type="date" id="f-bought" value="${esc(it&&it.bought)}"></label>
    <label>Cijena (€)<input type="text" inputmode="decimal" id="f-price" maxlength="8" value="${esc(it&&it.price)}" placeholder="npr. 29,99"></label>
    <label class="full">Gdje je kupljeno<input type="text" id="f-shop" maxlength="60" value="${esc(it&&it.shop)}" placeholder="Npr. Zara, City Center one Split"></label>
    <label class="full">Napomena<textarea id="f-note" maxlength="200">${esc(it&&it.note)}</textarea></label>
    <label class="full">Stanje<select id="f-state"><option value="">Spremno</option><option value="pranje" ${it&&it.state==='pranje'?'selected':''}>U pranju</option><option value="popravak" ${it&&it.state==='popravak'?'selected':''}>Treba popraviti</option></select></label>
-   <div class="full opts"><label><input type="checkbox" id="f-shared" ${!it||it.shared?'checked':''}>Dijelim s prijateljicama</label><label><input type="checkbox" id="f-wish" ${(it?it.wish:wishNew)?'checked':''}>Ovo je želja, još ga nemam</label></div>
+   <div class="full opts"><label><input type="checkbox" id="f-wish" ${(it?it.wish:wishNew)?'checked':''}>Ovo je želja, još ga nemam</label></div>
   </div><p class="msg" id="mmsg" role="status"></p>
-  <button class="btn primary" data-act="saveitem">Spremi</button>`);refreshAvatar()}
+  <button class="btn primary" data-act="saveitem">Spremi</button>`);M.uses=[...((it&&it.uses)||[])];renderUses();refreshAvatar()}
 
 function histHtml(i){
   const all=S.bookings.filter(b=>b.item===i.id);if(!all.length)return '';
@@ -584,14 +586,26 @@ function bookForm(pre){
   <p class="msg" id="mmsg" role="status"></p><button class="btn primary" data-act="savebook">Rezerviraj</button>`)}
 
 /* ---------- radnje ---------- */
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+function renderUses(){
+  const sel=$('#f-usel'),sg=$('#f-usug'),q=$('#f-usq');if(!sel||!sg)return;const u=M.uses||[];
+  sel.innerHTML=u.map(x=>`<label style="border-color:var(--ink)">${esc(x)} <button type="button" data-usedel="${esc(x)}" aria-label="Ukloni" style="border:0;background:none;padding:0 0 0 4px">×</button></label>`).join('');
+  const k=nrm(q.value.trim());
+  let list=USES.filter(x=>!u.includes(x)&&(!k||nrm(x).includes(k)));
+  if(k)list.sort((a,b)=>(nrm(a).startsWith(k)?0:1)-(nrm(b).startsWith(k)?0:1));
+  list=list.slice(0,k?10:8);
+  const raw=q.value.trim();
+  const custom=raw&&!USES.some(x=>nrm(x)===k)&&!u.some(x=>nrm(x)===k)?`<label style="cursor:pointer"><button type="button" data-useadd="${esc(raw)}" style="border:0;background:none;padding:0">+ Dodaj „${esc(raw)}”</button></label>`:'';
+  sg.innerHTML=list.map(x=>`<label style="cursor:pointer"><button type="button" data-useadd="${esc(x)}" style="border:0;background:none;padding:0">${esc(x)}</button></label>`).join('')+custom||'<span class="small">Nema prijedloga</span>'}
+function addUse(x){x=String(x||'').trim().slice(0,30);if(!x)return;M.uses=M.uses||[];if(!M.uses.some(y=>nrm(y)===nrm(x))&&M.uses.length<10)M.uses.push(x);const q=$('#f-usq');if(q)q.value='';renderUses()}
 async function saveItem(){
   const g=id=>document.getElementById(id);let nm=g('f-name').value.trim();
-  if(!g('f-cat').value){setMsg('Odaberi vrstu komada.');return}
+  for(const[id,msg]of [['f-cat','Odaberi vrstu komada.'],['f-size','Odaberi veličinu.'],['f-color','Odaberi boju.'],['f-brand','Odaberi marku.']]){const el=g(id);if(el)el.style.borderBottomColor='';if(el&&!el.value){setMsg(msg);el.style.borderBottomColor='var(--warn)';el.focus();return}}
   if(!nm){nm=((g('f-color').value?g('f-color').value+' ':'')+g('f-cat').value.toLowerCase()).trim();nm=nm.charAt(0).toUpperCase()+nm.slice(1)}
   let link=g('f-link').value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
   const ex=M.existing;
   const data={owner:ex?ex.owner:S.uid,name:nm,category:g('f-cat').value,color:g('f-color').value.trim(),size:g('f-size').value.trim(),brand:g('f-brand').value.trim(),link,
-    season:g('f-season').value,uses:[...document.querySelectorAll('#f-uses input:checked')].map(i=>i.value),tags:M.tags||[],note:g('f-note').value.trim(),bought:g('f-bought').value,shop:g('f-shop').value.trim(),price:g('f-price').value.trim().replace(/[^0-9.,]/g,''),shared:g('f-shared').checked,state:g('f-state').value,wish:g('f-wish').checked,photo:M.photo||'',created:ex?ex.created||Date.now():Date.now()};
+    season:g('f-season').value,uses:(M.uses||[]).slice(0,10),tags:M.tags||[],note:g('f-note').value.trim(),bought:g('f-bought').value,shop:g('f-shop').value.trim(),price:g('f-price').value.trim().replace(/[^0-9.,]/g,''),shared:((document.querySelector('input[name=f-vis]:checked')||{value:'share'}).value==='share'),state:g('f-state').value,wish:g('f-wish').checked,photo:M.photo||'',created:ex?ex.created||Date.now():Date.now()};
   const col=S.db.collection('items');
   try{await (ex?col.doc(ex.id):col.doc()).set(data);closeModal();toast('Spremljeno')}
   catch(e){setMsg(e&&e.code==='quota_exceeded'?'Baza je puna. Obriši neke komade.':'Spremanje nije uspjelo, pokušaj ponovo.')}}
@@ -644,7 +658,7 @@ async function scan(){
     if(CATS.includes(r.category))g('f-cat').value=r.category;
     if(COLORS.includes(r.color)&&!g('f-color').value)g('f-color').value=r.color;
     if(SEASONS.includes(r.season))g('f-season').value=r.season;
-    if(Array.isArray(r.uses))document.querySelectorAll('#f-uses input').forEach(i=>{if(r.uses.includes(i.value))i.checked=true});
+    if(Array.isArray(r.uses)){M.uses=M.uses||[];r.uses.forEach(x=>{if(USES.includes(x)&&!M.uses.includes(x))M.uses.push(x)});renderUses()}
     if(Array.isArray(r.tags))M.tags=r.tags.slice(0,6).map(t=>String(t).slice(0,24));
     setMsg('Provjeri prijedlog i ispravi što treba.',true);
   }catch(e){setMsg(copyErr(e))}
@@ -684,7 +698,7 @@ async function fromLink(){
     if(CATS.includes(r.category))g('f-cat').value=r.category;
     if(COLORS.includes(r.color)&&!g('f-color').value)g('f-color').value=r.color;
     if(SEASONS.includes(r.season))g('f-season').value=r.season;
-    if(Array.isArray(r.uses))document.querySelectorAll('#f-uses input').forEach(i=>{if(r.uses.includes(i.value))i.checked=true});
+    if(Array.isArray(r.uses)){M.uses=M.uses||[];r.uses.forEach(x=>{if(USES.includes(x)&&!M.uses.includes(x))M.uses.push(x)});renderUses()}
     if(Array.isArray(r.tags)&&!(M.tags||[]).length)M.tags=r.tags.slice(0,6).map(t=>String(t).slice(0,24));
     setMsg('Provjeri prijedlog i odaberi veličinu.',true);
   }catch(e){setMsg(copyErr(e))}
@@ -755,6 +769,8 @@ document.addEventListener('click',async e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.toastact){const f=toast.fn;$('#toast').hidden=true;if(f)f();return}
   if(t.id==='modal'){closeModal();return}
+  const ua=t.closest('[data-useadd]');if(ua){addUse(ua.dataset.useadd);return}
+  const ud=t.closest('[data-usedel]');if(ud){M.uses=(M.uses||[]).filter(x=>x!==ud.dataset.usedel);renderUses();return}
   const tab=t.closest('[data-tab]');if(tab){S.tab=tab.dataset.tab;render();window.scrollTo(0,0);return}
   const w=t.closest('[data-who]');if(w){S.who=w.dataset.who;render();return}
   const c=t.closest('[data-cat]');if(c){S.cat=c.dataset.cat;render();return}
@@ -815,7 +831,8 @@ document.addEventListener('click',async e=>{
     case'leave':leaveCloset(id);break;
     case'copy':{const code=a.dataset.code;try{await navigator.clipboard.writeText(code);toast('Kod kopiran')}catch(x){toast('Kod: '+code)}break}
   }});
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='f-usq'){renderUses();return}
+  if(e.target.id==='q'){S.q=e.target.value;render()}});
 document.addEventListener('paste',async e=>{
   const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>x.type.startsWith('image/'));if(!f)return;
   const inForm=!!$('#f-prevbox'),inFind=!!$('#find-file');if(!inForm&&!inFind)return;e.preventDefault();
@@ -823,7 +840,7 @@ document.addEventListener('paste',async e=>{
     if(inForm){await setPhoto(f);toast('Slika zalijepljena')}
     else{const r=await shrink(f);S.find={busy:false,res:null,img:r.url,blob:r.blob};render();find()}
   }catch(x){toast('Slika se ne može pročitati, probaj drugu.')}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(TR)tourEnd();else if(!$('#modal').hidden)closeModal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-usq'){e.preventDefault();const b=document.querySelector('#f-usug [data-useadd]');if(b)addUse(b.dataset.useadd);return}if(e.key==='Escape'){if(TR)tourEnd();else if(!$('#modal').hidden)closeModal()}});
 document.addEventListener('input',e=>{if(e.target.id==='find-box')e.target.value=''});
 document.addEventListener('change',async e=>{
   const t=e.target;
