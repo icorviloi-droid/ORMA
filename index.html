@@ -122,23 +122,26 @@ dd{margin:0;overflow-wrap:anywhere}
 .tour-arrow.down{bottom:-8px;border-left:0;border-top:0}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}}
 
-.profbtn{display:none}
+.profbtn,.menubtn,.dmenu,.fab{display:none}
 @media (min-width:900px){
-  body{padding-bottom:0;padding-left:230px}
+  body{padding-bottom:0}
   .wrap{max-width:1180px;padding-left:40px;padding-right:40px}
-  .top{margin-left:-230px;padding-left:230px;position:sticky}
-  .top .wrap{display:grid;grid-template-columns:1fr auto 1fr;max-width:none;padding-left:40px;padding-right:40px}
+  .top .wrap{display:grid;grid-template-columns:1fr auto 1fr;max-width:none;position:relative}
   .top .brand{grid-column:2;text-align:center}
   .top .brand h1{font-size:20px}
-  .top .row{grid-column:3;justify-self:end}
-  .profbtn{display:inline-flex;align-items:center}
+  .top .row{grid-column:3;justify-self:end;align-items:center}
+  .menubtn{display:flex;grid-column:1;grid-row:1;justify-self:start;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--ink);background:none;font-size:22px;line-height:1}
+  .dmenu:not([hidden]){display:flex;flex-direction:column;position:absolute;left:40px;top:100%;min-width:220px;background:var(--bg);border:1px solid var(--ink);z-index:20;padding:6px}
+  .dmenu button{display:flex;align-items:center;gap:14px;border:0;background:none;padding:13px 14px;text-align:left;font-family:var(--font-display);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .dmenu button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+  .dmenu button:hover{background:var(--line)}
+  .dmenu button[aria-current="page"]{background:var(--ink);color:var(--bg)}
+  .profbtn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--ink);background:none;border-radius:50%}
+  .profbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
   .profbtn[aria-current="page"]{background:var(--ink);color:var(--bg)}
-  .tabs{top:0;bottom:0;right:auto;width:230px;border-top:0;border-right:1px solid var(--line);padding:84px 0 0;overflow-y:auto}
-  .tabs .wrap{display:flex;flex-direction:column;gap:4px;max-width:none;padding:16px 14px}
-  .tab[data-tab="prijateljice"]{display:none}
-  .tab{flex-direction:row;justify-content:flex-start;gap:14px;padding:13px 14px;font-size:12px;letter-spacing:.14em;position:static;width:100%;text-align:left}
-  .tab[aria-current="page"]{background:var(--ink);color:var(--bg)}
-  .tab[aria-current="page"]::after{display:none}
+  .addtop{display:none}
+  .fab{display:block;position:fixed;right:40px;bottom:32px;z-index:6;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:14px 24px;font-family:var(--font-display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  .tabs{display:none}
   main{padding-block:32px}
   .grid{grid-template-columns:repeat(4,1fr);gap:32px 18px}
 }
@@ -239,7 +242,8 @@ ICON.ormari=ICON.prijateljice;
 ICON.prijateljice='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.8 3.7-6 7-6s6.2 2.2 7 6"/></svg>';
 ICON.outfiti='<svg viewBox="0 0 24 24"><path d="M12 4 3.5 8.5 12 13l8.5-4.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/></svg>';
 
-const qv=sel=>[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})||null;
+const qv0=sel=>[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})||null;
+const qv=sel=>qv0(sel)||(/data-tab/.test(sel)?qv0('.menubtn'):null);
 function render(){saveFlt();
   const f=document.activeElement;const keep=f&&f.id==='q';const pos=keep?f.selectionStart:0;
   let body='';
@@ -250,7 +254,7 @@ function render(){saveFlt();
   else if(S.tab==='trazi')body+=viewFind();
   else if(S.tab==='kalendar')body+=viewCal();
   else body+=viewFriends();
-  $('#root').innerHTML=`<div class="top"><div class="wrap"><div class="brand"><h1>ORMA</h1><p class="sub">${esc(S.names[S.uid]||'Tvoj ormar i ormari prijateljica')}</p></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="tour" aria-label="Upute">?</button><button class="btn sm" data-act="lang" aria-label="Language">${LANG==='en'?'HR':'EN'}</button>${S.canWrite?'<button class="btn primary" data-act="add">+ Komad</button>':''}<button class="btn sm profbtn" data-tab="prijateljice" ${S.tab==='prijateljice'?'aria-current="page"':''}>Profil</button></div></div></div>
+  $('#root').innerHTML=`<div class="top"><div class="wrap"><button class="menubtn" data-act="menu" aria-label="Izbornik" aria-haspopup="true">⋮</button><div class="dmenu" id="dmenu" hidden>${TABS.filter(x=>x[0]!=='prijateljice').map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}</div><div class="brand"><h1>ORMA</h1><p class="sub">${esc(S.names[S.uid]||'Tvoj ormar i ormari prijateljica')}</p></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="tour" aria-label="Upute">?</button><button class="btn sm" data-act="lang" aria-label="Language">${LANG==='en'?'HR':'EN'}</button>${S.canWrite?'<button class="btn primary addtop" data-act="add">+ Komad</button>':''}<button class="profbtn" data-tab="prijateljice" aria-label="Profil" ${S.tab==='prijateljice'?'aria-current="page"':''}>${ICON.prijateljice}</button></div></div></div>${S.canWrite?'<button class="fab" data-act="add">+ Komad</button>':''}
   <div class="wrap"><main>${!S.canWrite?'<p class="msg">Imaš samo pregled. Za dodavanje i rezervacije traži pristup kao Contributor.</p>':''}${body}</main></div>
   <nav class="tabs" aria-label="Glavna navigacija"><div class="wrap">${TABS.map(([k,l])=>`<button class="tab" data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}</div></nav>`;
   if(keep){const q=$('#q');if(q){q.focus();q.setSelectionRange(pos,pos)}}
@@ -505,7 +509,7 @@ const TOUR=[
  {tab:'prijateljice',sel:'#c-name',hr:'Upiši naziv ormara (npr. „Ekipa iz Splita”), a zatim stisni Napravi. Dobit ćeš kod od 6 znakova.',en:'Type a closet name (e.g. “The Split crew”), then tap Create. You get a 6-character code.'},
  {tab:'prijateljice',sel:'[data-act="invite"]',hr:'Stisni Pozovi prijateljicu. Kopira se poruka s kodom koju joj samo zalijepiš u chat.',en:'Tap Invite a friend. A message with the code is copied; just paste it in your chat.'},
  {tab:'prijateljice',sel:'#c-code',hr:'Ako ti je prijateljica poslala kod, upiši ga ovdje i stisni Pridruži se.',en:'If a friend sent you a code, type it here and tap Join.'},
- {tab:'ormar',sel:'.top [data-act="add"]',hr:'Ovdje dodaješ komad: slika, vrsta, veličina, boja i gdje je kupljeno.',en:'Add an item here: photo, type, size, colour and where it was bought.'},
+ {tab:'ormar',sel:'[data-act="add"]',hr:'Ovdje dodaješ komad: slika, vrsta, veličina, boja i gdje je kupljeno.',en:'Add an item here: photo, type, size, colour and where it was bought.'},
  {tab:'ormar',sel:'#q',hr:'Traži po nazivu, boji ili marki.',en:'Search by name, colour or brand.'},
  {tab:'ormar',sel:'[data-act="tf"]',hr:'Filteri: veličina, boja, sezona, vrsta i poredak. Sve je skriveno dok ne stisneš.',en:'Filters: size, colour, season, type and sort order. Hidden until you tap.'},
  {tab:'ormari',sel:'[data-tab="ormari"]',hr:'U Ormarima biraš prijateljicu i vidiš što dijeli. Ovdje su ormari tvojih prijateljica.',en:'In Closets you pick a friend and see what she shares. Your friends’ closets live here.'},
@@ -812,6 +816,8 @@ document.addEventListener('click',async e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.toastact){const f=toast.fn;$('#toast').hidden=true;if(f)f();return}
   if(t.id==='modal'){closeModal();return}
+  const mb=t.closest('[data-act="menu"]');if(mb){const m=$('#dmenu');m.hidden=!m.hidden;return}
+  {const m=$('#dmenu');if(m&&!m.hidden&&!t.closest('#dmenu'))m.hidden=true}
   const bp=t.closest('[data-brandpick]');if(bp){const q=$('#f-brand');q.value=bp.dataset.brandpick;q.style.borderBottomColor='';renderBrands(false);return}
   const ua=t.closest('[data-useadd]');if(ua){addUse(ua.dataset.useadd);return}
   const ud=t.closest('[data-usedel]');if(ud){M.uses=(M.uses||[]).filter(x=>x!==ud.dataset.usedel);renderUses();return}
