@@ -321,9 +321,8 @@ const HANGER=w=>`<svg viewBox="0 0 120 84" width="${w}" fill="none" stroke="curr
 const RAIL=(sizes)=>`<div class="lp-rail" aria-hidden="true">${sizes.map((w,n)=>`<span class="hg" style="--d:${(n*.37).toFixed(2)}s">${HANGER(w)}</span>`).join('')}</div>`;
 function guestHtml(){return `<section class="lp">
 <div class="lp-hero"><p class="lp-kicker">Zajednički ormar</p><h2>Ormar koji dijeliš s prijateljicama</h2><p class="lp-lead">ORMA je zajednički ormar. Složi svoj ormar, napravi zajednički ormar s prijateljicama, rezerviraj komad za vikend i prati tko ga je ponio.</p><div class="lp-cta"><button class="btn primary lg" data-act="signup">Registracija</button><button class="btn lg" data-act="login">Prijava</button></div></div>
-${RAIL([96,140,110,170,120,150,100])}
 <div class="lp-feat">${[['01','Tvoj ormar','Slikaj komade, upiši veličinu, marku i gdje si ih kupila.'],['02','Zajednički ormari','Uđi s kodom prijateljice i vidi što dijeli.'],['03','Kalendar','Rezerviraj datume. Zauzeti dani su označeni crveno.'],['04','Ti odlučuješ','Prijateljice vide samo komade koje ti podijeliš.']].map(([n,t,d])=>`<div><span class="lp-n">${n}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
-<div class="lp-end">${RAIL([70,90,70])}<h2>Spremna za zajednički ormar?</h2><button class="btn primary lg" data-act="signup">Napravi račun</button></div>
+<div class="lp-end"><h2>Spremna za zajednički ormar?</h2><button class="btn primary lg" data-act="signup">Napravi račun</button></div>
 <footer class="lp-foot">ORMA</footer></section>`}
 function render(){saveFlt();
   const f=document.activeElement;const keep=f&&f.id==='q';const pos=keep?f.selectionStart:0;
