@@ -427,7 +427,7 @@ Object.assign(DICT,{'Sve posudbe':'All loans','Posudila sam':'I borrowed','Posud
 Object.assign(DICT,{'Analitika (samo vlasnica)':'Analytics (owner only)','Ormari':'Closets','Osobe':'People','Komadi':'Items','Posudbe':'Loans','Najviše vrsta':'Top types','Najtraženije':'Most requested','Vidiš podatke iz ormara u kojima si i ti. Emailove ne mogu prikazati: dostupni su samo osobama iz iste organizacije, a prijateljice su gošće.':'You see data from closets you’re in. Emails can’t be shown: they’re only available to people in the same organisation, and your friends are guests.'});
 Object.assign(DICT,{'Upute':'Help','Preskoči':'Skip','Natrag':'Back','Dalje':'Next','Gotovo':'Done'});
 Object.assign(DICT,{'Profil':'Profile','Ormari prijateljica':'Friends’ closets','Odaberi prijateljicu da vidiš što dijeli.':'Pick a friend to see what she shares.','Idi na profil':'Go to profile','Ne dijeli još nijedan komad.':'Doesn’t share any items yet.','Još nema prijateljica u ovom ormaru. Pošalji im kod iz profila.':'No friends in this closet yet. Send them the code from your profile.'});
-Object.assign(DICT,{'Odjava':'Sign out','Registrirane osobe':'Registered people'});
+Object.assign(DICT,{'Odjava':'Sign out','Claude čita samo adresu linka (naziv, marku), ne i samu stranicu. Sliku na trgovini dugo pritisni, odaberi Kopiraj sliku i zalijepi je ovdje, ili je dodaj ispod.':'Claude only reads the link address (name, brand), not the page itself. Long-press the image in the store, choose Copy image and paste it here, or add it below.','Iz adrese linka prepoznajem naziv, marku, vrstu i boju. Cijenu i veličinu upiši sama. Sliku na trgovini dugo pritisni, odaberi Kopiraj sliku i zalijepi je ovdje, ili je dodaj ispod.':'I read the name, brand, type and colour from the link address. Enter the price and size yourself. Long-press the image in the store, choose Copy image and paste it here, or add it below.','Registrirane osobe':'Registered people'});
 const MON=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'];
 const DUE=t=>t.replace(/^rok je za (\d+) dana$/,'due in $1 days').replace(/^rok je bio (.+)$/,'was due $1').replace('rok je danas','due today').replace('rok je sutra','due tomorrow');
 const RULES=[
@@ -528,7 +528,7 @@ function itemForm(it,wishNew){
   const sizeSel=v=>`<option value="">Odaberi</option>`+(v&&!Object.values(SIZES).flat().includes(v)?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'')+Object.entries(SIZES).map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option value="${x}" ${x===v?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('');
   openModal(`<div class="row" style="justify-content:space-between"><h2>${it?'Uredi komad':'Novi komad'}</h2><button class="btn sm" data-act="close">Zatvori</button></div>
   <div class="card"><label>Link na trgovinu (ako ga imaš)<input type="url" id="f-link" maxlength="400" value="${esc(it&&it.link)}" placeholder="https://"></label>
-  ${S.sample?'<button class="btn" data-act="fromlink" id="linkbtn">Popuni iz linka</button><p class="small" style="margin:0">Claude čita samo adresu linka (naziv, marku), ne i samu stranicu. Sliku na trgovini dugo pritisni, odaberi Kopiraj slike i zalijepi je ovdje, ili je dodaj ispod.</p>':''}</div>
+  <button class="btn" data-act="fromlink" id="linkbtn">Popuni iz linka</button><p class="small" style="margin:0">${S.sample?'Claude čita samo adresu linka (naziv, marku), ne i samu stranicu.':'Iz adrese linka prepoznajem naziv, marku, vrstu i boju. Cijenu i veličinu upiši sama.'} Sliku na trgovini dugo pritisni, odaberi Kopiraj sliku i zalijepi je ovdje, ili je dodaj ispod.</p></div>
   <div id="f-prevbox">${safeImg(M.photo)?`<img class="preview" src="${safeImg(M.photo)}" alt="Slika komada">`:''}</div>
   <div class="row"><label class="btn" style="flex-direction:row;color:var(--ink)">${it&&M.photo?'Zamijeni sliku':'Dodaj sliku'}<input id="f-photo" type="file" accept="image/*" hidden></label>
   ${S.sample&&S.aiImg?'<button class="btn" data-act="scan" id="scanbtn" disabled>Prepoznaj sa slike</button>':''}</div>
@@ -650,6 +650,25 @@ async function scan(){
   }catch(e){setMsg(copyErr(e))}
   b.disabled=false;b.textContent='Prepoznaj sa slike'}
 
+const KW={Majica:['t-shirt','tshirt','tee','majica','top','tank','polo'],Košulja:['shirt','blouse','kosulja','bluza'],Hlače:['trousers','pants','jeans','hlace','leggings','shorts','cargo','chino'],Suknja:['skirt','suknja'],Haljina:['dress','haljina','jumpsuit','romper'],Jakna:['jacket','coat','blazer','parka','jakna','kaput','vest','trench','bomber'],Džemper:['sweater','jumper','hoodie','sweatshirt','cardigan','dzemper','knit','pulover'],Obuća:['shoe','shoes','sneaker','sneakers','boot','boots','sandal','sandals','heels','loafer','cipele','tenisice','cizme'],Torba:['bag','handbag','backpack','tote','clutch','torba','ruksak'],Sport:['sport','activewear','gym','running'],Dodaci:['belt','scarf','hat','cap','gloves','sunglasses','jewelry','earrings','necklace','ring','socks','tie','sal','kapa']};
+const CW={Crna:['black','crna','noir'],Bijela:['white','bijela','ivory','ecru','cream'],Siva:['grey','gray','siva'],Bež:['beige','bez','sand','camel','taupe','nude'],Smeđa:['brown','smeda','chocolate','tan'],Crvena:['red','crvena','burgundy','bordeaux'],Roza:['pink','roza','rose','blush'],Narančasta:['orange','narancasta'],Žuta:['yellow','zuta','mustard'],Zelena:['green','zelena','khaki','olive'],Plava:['blue','plava','lightblue'],Tamnoplava:['navy','tamnoplava','darkblue'],Ljubičasta:['purple','violet','ljubicasta','lilac'],Traper:['denim','traper'],Šarena:['multi','multicolor','print','floral','striped'],Metalik:['silver','gold','metallic','srebrna','zlatna']};
+const BH={'zara':'Zara','hm':'H&M','bershka':'Bershka','pullandbear':'Pull&Bear','stradivarius':'Stradivarius','mango':'Mango','massimodutti':'Massimo Dutti','reserved':'Reserved','cropp':'Cropp','sinsay':'Sinsay','primark':'Primark','shein':'Shein','nike':'Nike','adidas':'Adidas','puma':'Puma','levi':'Levi\'s','levis':'Levi\'s','calzedonia':'Calzedonia','tezenis':'Tezenis','intimissimi':'Intimissimi'};
+function linkGuess(link){
+  let u;try{u=new URL(link)}catch(_){return{}}
+  const host=u.hostname.replace(/^www\./,'');const dom=host.split('.').slice(-2,-1)[0]||'';
+  const seg=decodeURIComponent(u.pathname).split('/').filter(x=>x&&!/^(product|products|p|item|en|hr|us|uk|shop|hr-hr|en-hr|collections|catalog)$/i.test(x));
+  let slug=seg.filter(x=>/[a-z]{3}/i.test(x)).sort((a,b)=>b.replace(/[^a-z]/gi,'').length-a.replace(/[^a-z]/gi,'').length)[0]||'';
+  slug=slug.replace(/^productpage\./i,'').replace(/\.(html?|php)$/i,'').replace(/-(p|c)?\d{5,}.*$/i,'').replace(/[-_+]\d{5,}.*$/,'');
+  const words=slug.toLowerCase().split(/[-_+\s]+/).filter(Boolean);
+  const qs=[...u.searchParams.values()].join(' ').toLowerCase().split(/[^a-zčćžšđ]+/).filter(Boolean);
+  const all=[...words,...qs];
+  const out={};
+  const bk=BH[dom.toLowerCase().replace(/[^a-z]/g,'')];if(bk)out.brand=bk;
+  for(const[c,ks]of Object.entries(KW)){if(words.some(w=>ks.includes(w))){out.category=c;break}}
+  for(const[c,ks]of Object.entries(CW)){if(qs.some(w=>ks.includes(w))||words.some(w=>ks.includes(w))){out.color=c;break}}
+  const nm=words.filter(w=>!/^\d+$/.test(w)).slice(0,6).join(' ');if(nm)out.name=nm.charAt(0).toUpperCase()+nm.slice(1);
+  if(!bk&&dom&&!/^(com|co|net)$/.test(dom))out.shop=dom.charAt(0).toUpperCase()+dom.slice(1);
+  return out}
 async function fromLink(){
   const g=id=>document.getElementById(id);let link=g('f-link').value.trim();
   if(!link){setMsg('Zalijepi link na komad.');return}
@@ -657,7 +676,9 @@ async function fromLink(){
   if(!safeLink(link)){setMsg('Link mora počinjati s https://');return}
   g('f-link').value=link;const b=$('#linkbtn');b.disabled=true;b.textContent='Čitam link…';setMsg('');
   try{
-    const r=await S.sample.json(`Ovo je adresa komada odjeće u web trgovini: ${link}\nSamo iz same adrese (domena i dio putanje) zaključi što je to za komad. Ne izmišljaj ono što se iz adrese ne vidi, takva polja ostavi prazna (""). Odgovori samo JSON objektom oblika {"name":"kratki naziv ${AIL()}","brand":"jedna od: ${BRANDS.join(', ')} ili \\"\\"","category":"jedna od: ${CATS.join(', ')} ili \\"\\"","color":"jedna od: ${COLORS.join(', ')} ili \\"\\"","season":"jedna od: ${SEASONS.join(', ')} ili \\"\\"","uses":["nula ili više od: ${USES.join(', ')}"],"tags":["do 4 kratke riječi o stilu"]}`,{modelTier:'quick'});
+    let r;
+    if(!S.sample){r=linkGuess(link);const sh=g('f-shop');if(r.shop&&sh&&!sh.value)sh.value=r.shop;if(r.brand&&!g('f-shop').value&&sh)sh.value=r.brand}
+    else r=await S.sample.json(`Ovo je adresa komada odjeće u web trgovini: ${link}\nSamo iz same adrese (domena i dio putanje) zaključi što je to za komad. Ne izmišljaj ono što se iz adrese ne vidi, takva polja ostavi prazna (""). Odgovori samo JSON objektom oblika {"name":"kratki naziv ${AIL()}","brand":"jedna od: ${BRANDS.join(', ')} ili \\"\\"","category":"jedna od: ${CATS.join(', ')} ili \\"\\"","color":"jedna od: ${COLORS.join(', ')} ili \\"\\"","season":"jedna od: ${SEASONS.join(', ')} ili \\"\\"","uses":["nula ili više od: ${USES.join(', ')}"],"tags":["do 4 kratke riječi o stilu"]}`,{modelTier:'quick'});
     if(r.name&&!g('f-name').value.trim())g('f-name').value=String(r.name).slice(0,60);
     if(BRANDS.includes(r.brand)&&!g('f-brand').value)g('f-brand').value=r.brand;
     if(CATS.includes(r.category))g('f-cat').value=r.category;
@@ -814,7 +835,7 @@ document.addEventListener('change',async e=>{
   if(t.id==='flt-color'){S.fcolor=t.value;render();return}
   if(t.id==='flt-season'){S.fseason=t.value;render();return}
   if(t.id==='f-cat'||t.id==='f-color')refreshAvatar();
-  if(t.id==='f-link'&&t.value.trim()&&S.sample)fromLink();
+  if(t.id==='f-link'&&t.value.trim())fromLink();
   const file=t.files&&t.files[0];if(!file)return;
   try{
     if(t.id==='f-photo')await setPhoto(file);
