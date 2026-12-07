@@ -34,7 +34,8 @@
     '#auth .linkb{background:none;border:0;padding:0;text-align:left;color:var(--muted,#76766f);font-size:12px;text-decoration:underline;width:fit-content}' +
     '#auth .am{min-height:1.3em;font-size:12px;color:var(--warn,#b3261e)}#auth .am.ok{color:var(--ink,#111)}' +
     '#auth .fine{font-size:11px;color:var(--muted,#76766f);line-height:1.5}' +
-    '#auth .lg{align-self:flex-end;font-size:11px}';
+    '#auth .lg{align-self:flex-end;font-size:11px}' +
+    '#auth .pwt{position:absolute;right:0;bottom:9px;background:none;border:0;padding:4px 0 4px 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#76766f);text-decoration:underline}';
   document.head.appendChild(css);
 
   var authEl = null, inRecovery = false;
@@ -115,6 +116,16 @@
           if (rl.error) throw rl.error;
         }
       } catch (e) { say(msgOf(e)); go.disabled = false; }
+    });
+    authEl.querySelectorAll('input[type=password]').forEach(function (inp) {
+      var lab = inp.parentNode; lab.style.position = 'relative'; inp.style.paddingRight = '84px';
+      var t = document.createElement('button'); t.type = 'button'; t.className = 'pwt'; t.textContent = T('Prikaži', 'Show');
+      t.setAttribute('aria-label', T('Prikaži lozinku', 'Show password'));
+      t.addEventListener('click', function () {
+        var show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+        t.textContent = show ? T('Sakrij', 'Hide') : T('Prikaži', 'Show'); inp.focus();
+      });
+      lab.appendChild(t);
     });
     var first = authEl.querySelector('input'); if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 30);
   }
