@@ -210,6 +210,14 @@ a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:cent
   .top .brand h1{font-size:40px}
   .lp-feat>div{padding-right:40px}
 }
+
+.lp-rail{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:0 4%;margin:8px 0 56px;border-top:3px solid var(--ink);min-height:120px}
+.lp-rail .hg{display:block;transform-origin:50% 0;color:var(--ink);margin-top:-1px}
+.lp-rail svg{display:block;height:auto;max-width:100%}
+.lp-end .lp-rail{border-top:0;min-height:0;padding:0;justify-content:center;gap:34px;margin:0}
+@media (prefers-reduced-motion:no-preference){.lp-rail .hg{animation:sway 5s ease-in-out infinite;animation-delay:var(--d)}@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}}
+@media (min-width:900px){.wrap{max-width:1480px}.lp-rail{margin-bottom:72px}}
+@media (max-width:600px){.lp-rail .hg:nth-child(n+5){display:none}.lp-rail{padding:0 2%}}
 </style>
 </head>
 <body>
@@ -309,10 +317,13 @@ ICON.outfiti='<svg viewBox="0 0 24 24"><path d="M12 4 3.5 8.5 12 13l8.5-4.5z"/><
 document.addEventListener('scroll',e=>{const g=e.target;if(g&&g.id==='pdp-g'){const n=Math.round(g.scrollLeft/g.clientWidth);document.querySelectorAll('#pdp-dots span').forEach((d,k)=>d.classList.toggle('on',k===n))}},true);
 const qv0=sel=>[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})||null;
 const qv=sel=>qv0(sel)||(/data-tab/.test(sel)?qv0('.menubtn'):null);
+const HANGER=w=>`<svg viewBox="0 0 120 84" width="${w}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 44V33c0-5 9-7 9-15a9 9 0 1 0-18 0"/><path d="M60 44 10 68c-5 3-3 8 3 8h94c6 0 8-5 3-8z"/></svg>`;
+const RAIL=(sizes)=>`<div class="lp-rail" aria-hidden="true">${sizes.map((w,n)=>`<span class="hg" style="--d:${(n*.37).toFixed(2)}s">${HANGER(w)}</span>`).join('')}</div>`;
 function guestHtml(){return `<section class="lp">
 <div class="lp-hero"><p class="lp-kicker">Zajednički ormar</p><h2>Ormar koji dijeliš s prijateljicama</h2><p class="lp-lead">ORMA je zajednički ormar. Složi svoj ormar, napravi zajednički ormar s prijateljicama, rezerviraj komad za vikend i prati tko ga je ponio.</p><div class="lp-cta"><button class="btn primary lg" data-act="signup">Registracija</button><button class="btn lg" data-act="login">Prijava</button></div></div>
+${RAIL([96,140,110,170,120,150,100])}
 <div class="lp-feat">${[['01','Tvoj ormar','Slikaj komade, upiši veličinu, marku i gdje si ih kupila.'],['02','Zajednički ormari','Uđi s kodom prijateljice i vidi što dijeli.'],['03','Kalendar','Rezerviraj datume. Zauzeti dani su označeni crveno.'],['04','Ti odlučuješ','Prijateljice vide samo komade koje ti podijeliš.']].map(([n,t,d])=>`<div><span class="lp-n">${n}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
-<div class="lp-end"><h2>Spremna za zajednički ormar?</h2><button class="btn primary lg" data-act="signup">Napravi račun</button></div>
+<div class="lp-end">${RAIL([70,90,70])}<h2>Spremna za zajednički ormar?</h2><button class="btn primary lg" data-act="signup">Napravi račun</button></div>
 <footer class="lp-foot">ORMA</footer></section>`}
 function render(){saveFlt();
   const f=document.activeElement;const keep=f&&f.id==='q';const pos=keep?f.selectionStart:0;
