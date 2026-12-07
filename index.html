@@ -121,6 +121,28 @@ dd{margin:0;overflow-wrap:anywhere}
 .tour-arrow.up{top:-8px;border-right:0;border-bottom:0}
 .tour-arrow.down{bottom:-8px;border-left:0;border-top:0}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}}
+
+.profbtn{display:none}
+@media (min-width:900px){
+  body{padding-bottom:0;padding-left:230px}
+  .wrap{max-width:1180px;padding-left:40px;padding-right:40px}
+  .top{margin-left:-230px;padding-left:230px;position:sticky}
+  .top .wrap{display:grid;grid-template-columns:1fr auto 1fr;max-width:none;padding-left:40px;padding-right:40px}
+  .top .brand{grid-column:2;text-align:center}
+  .top .brand h1{font-size:20px}
+  .top .row{grid-column:3;justify-self:end}
+  .profbtn{display:inline-flex;align-items:center}
+  .profbtn[aria-current="page"]{background:var(--ink);color:var(--bg)}
+  .tabs{top:0;bottom:0;right:auto;width:230px;border-top:0;border-right:1px solid var(--line);padding:84px 0 0;overflow-y:auto}
+  .tabs .wrap{display:flex;flex-direction:column;gap:4px;max-width:none;padding:16px 14px}
+  .tab[data-tab="prijateljice"]{display:none}
+  .tab{flex-direction:row;justify-content:flex-start;gap:14px;padding:13px 14px;font-size:12px;letter-spacing:.14em;position:static;width:100%;text-align:left}
+  .tab[aria-current="page"]{background:var(--ink);color:var(--bg)}
+  .tab[aria-current="page"]::after{display:none}
+  main{padding-block:32px}
+  .grid{grid-template-columns:repeat(4,1fr);gap:32px 18px}
+}
+@media (min-width:1300px){.grid{grid-template-columns:repeat(5,1fr)}}
 </style>
 </head>
 <body>
@@ -217,6 +239,7 @@ ICON.ormari=ICON.prijateljice;
 ICON.prijateljice='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.8 3.7-6 7-6s6.2 2.2 7 6"/></svg>';
 ICON.outfiti='<svg viewBox="0 0 24 24"><path d="M12 4 3.5 8.5 12 13l8.5-4.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/></svg>';
 
+const qv=sel=>[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})||null;
 function render(){saveFlt();
   const f=document.activeElement;const keep=f&&f.id==='q';const pos=keep?f.selectionStart:0;
   let body='';
@@ -227,7 +250,7 @@ function render(){saveFlt();
   else if(S.tab==='trazi')body+=viewFind();
   else if(S.tab==='kalendar')body+=viewCal();
   else body+=viewFriends();
-  $('#root').innerHTML=`<div class="top"><div class="wrap"><div><h1>ORMA</h1><p class="sub">${esc(S.names[S.uid]||'Tvoj ormar i ormari prijateljica')}</p></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="tour" aria-label="Upute">?</button><button class="btn sm" data-act="lang" aria-label="Language">${LANG==='en'?'HR':'EN'}</button>${S.canWrite?'<button class="btn primary" data-act="add">+ Komad</button>':''}</div></div></div>
+  $('#root').innerHTML=`<div class="top"><div class="wrap"><div class="brand"><h1>ORMA</h1><p class="sub">${esc(S.names[S.uid]||'Tvoj ormar i ormari prijateljica')}</p></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="tour" aria-label="Upute">?</button><button class="btn sm" data-act="lang" aria-label="Language">${LANG==='en'?'HR':'EN'}</button>${S.canWrite?'<button class="btn primary" data-act="add">+ Komad</button>':''}<button class="btn sm profbtn" data-tab="prijateljice" ${S.tab==='prijateljice'?'aria-current="page"':''}>Profil</button></div></div></div>
   <div class="wrap"><main>${!S.canWrite?'<p class="msg">Imaš samo pregled. Za dodavanje i rezervacije traži pristup kao Contributor.</p>':''}${body}</main></div>
   <nav class="tabs" aria-label="Glavna navigacija"><div class="wrap">${TABS.map(([k,l])=>`<button class="tab" data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('')}</div></nav>`;
   if(keep){const q=$('#q');if(q){q.focus();q.setSelectionRange(pos,pos)}}
@@ -496,14 +519,14 @@ let TR=null;
 function tourEnd(){const e=$('#tour');if(e)e.remove();TR=null;window.removeEventListener('resize',tourPos);try{localStorage.setItem('tour','1')}catch(_){}}
 function tourStart(){closeModal();TR={i:0};tourGo(0,1)}
 function tourGo(i,dir){
-  while(i>=0&&i<TOUR.length){const st=TOUR[i];S.tab=st.tab;if(st.tab==='ormar')S.sub=st.sub||'komadi';if(st.csub)S.csub=st.csub;render();if(document.querySelector(st.sel))break;i+=dir}
+  while(i>=0&&i<TOUR.length){const st=TOUR[i];S.tab=st.tab;if(st.tab==='ormar')S.sub=st.sub||'komadi';if(st.csub)S.csub=st.csub;render();if(qv(st.sel))break;i+=dir}
   if(i<0||i>=TOUR.length){if(i>=TOUR.length)tourEnd();else tourGo(0,1);return}
   TR.i=i;let e=$('#tour');if(!e){e=document.createElement('div');e.id='tour';document.body.appendChild(e);window.addEventListener('resize',tourPos)}
   const st=TOUR[i];const n=TOUR.length;
   e.innerHTML=`<div class="tour-hole"></div><div class="tour-tip" role="dialog" aria-live="polite"><div class="tour-arrow"></div><div class="small" style="margin-bottom:4px">${i+1} / ${n}</div><p style="margin:0 0 12px">${esc(st[LANG==='en'?'en':'hr'])}</p>
   <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="btn sm" data-act="tourend">Preskoči</button><span class="row" style="flex-wrap:nowrap">${i>0?'<button class="btn sm" data-act="tourprev">Natrag</button>':''}<button class="btn sm primary" data-act="tournext">${i===n-1?'Gotovo':'Dalje'}</button></span></div></div>`;
   trNode(e);
-  const el=document.querySelector(st.sel);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
+  const el=qv(st.sel);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
   setTimeout(tourPos,60)}
 function tourPos(){
   const e=$('#tour');if(!e||!TR)return;const el=document.querySelector(TOUR[TR.i].sel);if(!el)return;
