@@ -56,7 +56,7 @@
     inRecovery = mode === 'recovery';
     var recovery = mode === 'recovery', signup = mode === 'signup', forgot = mode === 'forgot';
     var title = recovery ? T('Nova lozinka', 'New password') : '';
-    var h = '<div class="box"><h1>ORMA</h1>';
+    var h = '<div class="box">' + (recovery ? '' : '<button type="button" class="linkb" data-close="1" style="align-self:flex-end;text-decoration:none;font-size:22px;line-height:1" aria-label="' + T('Zatvori', 'Close') + '">\u00d7</button>') + '<h1>ORMA</h1>';
     if (!recovery) {
       h += '<div class="tabsx"><button data-m="login" aria-pressed="' + (mode === 'login') + '">' + T('Prijava', 'Sign in') + '</button><button data-m="signup" aria-pressed="' + signup + '">' + T('Registracija', 'Sign up') + '</button>' +
         '<button class="lg" data-m="lang" aria-label="Language" style="margin-left:auto">' + (LANG === 'en' ? 'HR' : 'EN') + '</button></div>';
@@ -75,6 +75,7 @@
     authEl.innerHTML = h; document.body.appendChild(authEl);
     var am = authEl.querySelector('#am');
     var say = function (t, ok) { am.textContent = t || ''; am.className = 'am' + (ok ? ' ok' : ''); };
+    var cl = authEl.querySelector('[data-close]'); if (cl) cl.addEventListener('click', closeAuth);
     authEl.querySelectorAll('[data-m]').forEach(function (b) {
       b.addEventListener('click', function () {
         var m = b.getAttribute('data-m');
@@ -135,18 +136,20 @@
   function login(m) { return m === 'login'; }
   function closeAuth() { inRecovery = false; if (authEl) { authEl.remove(); authEl = null; } }
 
+  var guestBoot = false, checkedRes, checked = new Promise(function (r) { checkedRes = r; });
   var readyRes;
   var ready = new Promise(function (res) { readyRes = res; });
   sb.auth.onAuthStateChange(function (ev, s) {
     session = s;
     if (ev === 'PASSWORD_RECOVERY') { openAuth('recovery'); }
-    if (s && ev !== 'PASSWORD_RECOVERY') { if (!inRecovery) closeAuth(); readyRes(); }
+    if (s && ev !== 'PASSWORD_RECOVERY') { if (!inRecovery) closeAuth(); readyRes(); if (guestBoot && ev === 'SIGNED_IN') location.reload(); }
     if (ev === 'SIGNED_OUT') { location.reload(); }
   });
   sb.auth.getSession().then(function (r) {
     session = r.data && r.data.session;
-    if (session) readyRes(); else openAuth('login');
-  }).catch(function () { openAuth('login'); });
+    if (session) readyRes(); else guestBoot = true;
+    checkedRes();
+  }).catch(function () { guestBoot = true; checkedRes(); });
 
   /* ---------- baza ---------- */
   var ALPHA = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -240,6 +243,8 @@
 
   window.claude = {
     use: async function (name) {
+      await checked;
+      if (!session) return null;
       await ready;
       if (name === 'db') { startRealtime(); return db; }
       if (name === 'user') return user;
@@ -247,6 +252,7 @@
     }
   };
   window.ORMA = {
+    openAuth: function (m) { openAuth(m || 'login'); },
     signOut: async function () { await sb.auth.signOut(); },
     adminUsers: async function () {
       var r = await sb.rpc('admin_users');
