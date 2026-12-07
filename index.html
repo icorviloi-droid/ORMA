@@ -137,7 +137,8 @@ const CATS=['Majica','Košulja','Hlače','Suknja','Haljina','Jakna','Džemper','
 const SEASONS=['Cijela godina','Ljeto','Zima','Proljeće/jesen'];
 const USES=['Svaki dan','Vani','Posao','Faks','Izlazak','Žurka','Večera','Kafić','Svečano','Vjenčanje','Maturalna','Sport','Teretana','Trčanje','Skijanje','Planina','Plaža','More','Putovanje','Doma','Spavanje','Ljeto','Zima','Proljeće','Jesen','Kiša','Hladno vrijeme','Vruće vrijeme'];
 const COLORS=['Crna','Bijela','Siva','Bež','Smeđa','Crvena','Roza','Narančasta','Žuta','Zelena','Plava','Tamnoplava','Ljubičasta','Traper','Šarena','Metalik'];
-const BRANDS=['Zara','H&M','Bershka','Pull&Bear','Stradivarius','Mango','Massimo Dutti','Reserved','Cropp','Sinsay','Primark','Shein','Nike','Adidas','Puma','Levi\'s','Calzedonia','Tezenis','Intimissimi','Ostalo'];
+const BRANDS=['Zara','H&M','Bershka','Pull&Bear','Stradivarius','Mango','Massimo Dutti','Reserved','Cropp','Sinsay','House','Primark','Shein','Nike','Adidas','Puma','New Balance','Converse','Vans','Reebok','Fila','Champion','The North Face','Columbia','Levi\'s','Tommy Hilfiger','Calvin Klein','Ralph Lauren','Lacoste','Guess','Diesel','Gap','Uniqlo','COS','& Other Stories','Arket','Monki','Weekday','ASOS','Topshop','Next','Marks & Spencer','Boohoo','PrettyLittleThing','Zalando','Gant','Hugo Boss','Armani','Michael Kors','Furla','Coach','Birkenstock','Dr. Martens','Timberland','Ugg','Sandro','Maje','Reformation','Free People','Urban Outfitters','Abercrombie & Fitch','Hollister','Lululemon','Gymshark','Under Armour','Calzedonia','Tezenis','Intimissimi','Women\'secret','Victoria\'s Secret','Forme Concept','Vintage','Handmade','Ostalo'];
+const SHOES=['35','36','36.5','37','37.5','38','38.5','39','40','40.5','41','42','43','44','45','46'];
 const SIZES={'Slova':['XXS','XS','S','M','L','XL','XXL'],'Brojevi odjeće':['32','34','36','38','40','42','44','46','48'],'Obuća':['35','36','37','38','39','40','41','42','43','44','45','46'],'Ostalo':['Univerzalna']};
 const OCC=['Svaki dan','Posao','Izlazak','Sport','Putovanje','Skijanje','Plaža'];
 const MONTHS=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'];
@@ -428,7 +429,7 @@ Object.assign(DICT,{'Analitika (samo vlasnica)':'Analytics (owner only)','Ormari
 Object.assign(DICT,{'Upute':'Help','Preskoči':'Skip','Natrag':'Back','Dalje':'Next','Gotovo':'Done'});
 Object.assign(DICT,{'Profil':'Profile','Ormari prijateljica':'Friends’ closets','Odaberi prijateljicu da vidiš što dijeli.':'Pick a friend to see what she shares.','Idi na profil':'Go to profile','Ne dijeli još nijedan komad.':'Doesn’t share any items yet.','Još nema prijateljica u ovom ormaru. Pošalji im kod iz profila.':'No friends in this closet yet. Send them the code from your profile.'});
 Object.assign(DICT,{'Odjava':'Sign out','Claude čita samo adresu linka (naziv, marku), ne i samu stranicu. Sliku na trgovini dugo pritisni, odaberi Kopiraj sliku i zalijepi je ovdje, ili je dodaj ispod.':'Claude only reads the link address (name, brand), not the page itself. Long-press the image in the store, choose Copy image and paste it here, or add it below.','Iz adrese linka prepoznajem naziv, marku, vrstu i boju. Cijenu i veličinu upiši sama. Sliku na trgovini dugo pritisni, odaberi Kopiraj sliku i zalijepi je ovdje, ili je dodaj ispod.':'I read the name, brand, type and colour from the link address. Enter the price and size yourself. Long-press the image in the store, choose Copy image and paste it here, or add it below.','Registrirane osobe':'Registered people'});
-Object.assign(DICT,{'Odaberi veličinu.':'Choose a size.','Odaberi boju.':'Choose a colour.','Odaberi marku.':'Choose a brand.','Namjena':'Use','Počni tipkati, npr. lje…':'Start typing, e.g. sum…','Prijedlozi':'Suggestions','Nema prijedloga':'No suggestions','Tko vidi ovaj komad':'Who can see this item','Podijeli s prijateljicama':'Share with friends','Zadrži samo u mom ormaru':'Keep only in my closet','Ti vidiš cijeli svoj ormar. Prijateljice vide samo komade koje podijeliš.':'You see your whole closet. Friends only see the items you share.','Vrsta *':'Type *','Veličina *':'Size *','Boja *':'Colour *','Marka *':'Brand *','Faks':'University','Žurka':'Party','Večera':'Dinner','Kafić':'Café','Svečano':'Formal','Vjenčanje':'Wedding','Maturalna':'Prom','Teretana':'Gym','Trčanje':'Running','Planina':'Mountains','More':'Sea','Putovanje':'Travel','Doma':'At home','Spavanje':'Sleepwear','Ljeto':'Summer','Zima':'Winter','Proljeće':'Spring','Jesen':'Autumn','Kiša':'Rain','Hladno vrijeme':'Cold weather','Vruće vrijeme':'Hot weather'});
+Object.assign(DICT,{'Odaberi ili upiši marku':'Choose or type a brand','Brojevi obuće':'Shoe sizes','Odaberi veličinu.':'Choose a size.','Odaberi boju.':'Choose a colour.','Odaberi marku.':'Choose a brand.','Namjena':'Use','Počni tipkati, npr. lje…':'Start typing, e.g. sum…','Prijedlozi':'Suggestions','Nema prijedloga':'No suggestions','Tko vidi ovaj komad':'Who can see this item','Podijeli s prijateljicama':'Share with friends','Zadrži samo u mom ormaru':'Keep only in my closet','Ti vidiš cijeli svoj ormar. Prijateljice vide samo komade koje podijeliš.':'You see your whole closet. Friends only see the items you share.','Vrsta *':'Type *','Veličina *':'Size *','Boja *':'Colour *','Marka *':'Brand *','Faks':'University','Žurka':'Party','Večera':'Dinner','Kafić':'Café','Svečano':'Formal','Vjenčanje':'Wedding','Maturalna':'Prom','Teretana':'Gym','Trčanje':'Running','Planina':'Mountains','More':'Sea','Putovanje':'Travel','Doma':'At home','Spavanje':'Sleepwear','Ljeto':'Summer','Zima':'Winter','Proljeće':'Spring','Jesen':'Autumn','Kiša':'Rain','Hladno vrijeme':'Cold weather','Vruće vrijeme':'Hot weather'});
 const MON=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'];
 const DUE=t=>t.replace(/^rok je za (\d+) dana$/,'due in $1 days').replace(/^rok je bio (.+)$/,'was due $1').replace('rok je danas','due today').replace('rok je sutra','due tomorrow');
 const RULES=[
@@ -526,7 +527,7 @@ function itemForm(it,wishNew){
   M={id:it?it.id:null,photo:it?it.photo||'':'',blob:null,tags:it?it.tags||[]:[],existing:it||null};
   const sel=(arr,v)=>arr.map(a=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(a)}</option>`).join('');
   const selb=(arr,v,ph)=>`<option value="">${ph}</option>`+(v&&!arr.includes(v)?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'')+arr.map(a=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(a)}</option>`).join('');
-  const sizeSel=v=>`<option value="">Odaberi</option>`+(v&&!Object.values(SIZES).flat().includes(v)?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'')+Object.entries(SIZES).map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option value="${x}" ${x===v?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('');
+  const sizeSel=(v,c)=>sizeOptions(c,v);
   openModal(`<div class="row" style="justify-content:space-between"><h2>${it?'Uredi komad':'Novi komad'}</h2><button class="btn sm" data-act="close">Zatvori</button></div>
   <div class="card"><label>Link na trgovinu (ako ga imaš)<input type="url" id="f-link" maxlength="400" value="${esc(it&&it.link)}" placeholder="https://"></label>
   <button class="btn" data-act="fromlink" id="linkbtn">Popuni iz linka</button><p class="small" style="margin:0">${S.sample?'Claude čita samo adresu linka (naziv, marku), ne i samu stranicu.':'Iz adrese linka prepoznajem naziv, marku, vrstu i boju. Cijenu i veličinu upiši sama.'} Sliku na trgovini dugo pritisni, odaberi Kopiraj sliku i zalijepi je ovdje, ili je dodaj ispod.</p></div>
@@ -536,9 +537,9 @@ function itemForm(it,wishNew){
   <div class="fgrid">
    <label class="full">Naziv (neobavezno)<input type="text" id="f-name" maxlength="60" value="${esc(it&&it.name)}" placeholder="Ako ostane prazno, nazove se po boji i vrsti"></label>
    <label>Vrsta *<select id="f-cat">${selb(CATS,it&&it.category,'Odaberi')}</select></label>
-   <label>Veličina *<select id="f-size">${sizeSel(it&&it.size)}</select></label>
+   <label>Veličina *<select id="f-size">${sizeSel(it&&it.size,it&&it.category)}</select></label>
    <label>Boja *<select id="f-color">${selb(COLORS,it&&it.color,'Odaberi')}</select></label>
-   <label>Marka *<select id="f-brand">${selb(BRANDS,it&&it.brand,'Odaberi')}</select></label>
+   <label>Marka *<input type="text" id="f-brand" list="brandlist" maxlength="40" autocomplete="off" placeholder="Odaberi ili upiši marku" value="${esc(it&&it.brand)}"><datalist id="brandlist">${BRANDS.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></label>
    <label>Sezona<select id="f-season">${sel(SEASONS,it&&it.season)}</select></label>
    <div class="full" id="f-uses"><label>Namjena<input type="text" id="f-usq" autocomplete="off" autocapitalize="off" placeholder="Počni tipkati, npr. lje…" maxlength="30"></label><div class="opts" id="f-usel" style="margin-top:8px"></div><div class="small" style="margin-top:8px">Prijedlozi</div><div class="opts" id="f-usug" style="margin-top:4px"></div></div>
    <div class="full"><div class="small" style="margin-bottom:4px;font-weight:500">Tko vidi ovaj komad</div><div class="opts" id="f-vis"><label><input type="radio" name="f-vis" value="share" ${!it||it.shared?'checked':''}>Podijeli s prijateljicama</label><label><input type="radio" name="f-vis" value="private" ${it&&!it.shared?'checked':''}>Zadrži samo u mom ormaru</label></div><p class="small" style="margin:6px 0 0">Ti vidiš cijeli svoj ormar. Prijateljice vide samo komade koje podijeliš.</p></div>
@@ -586,6 +587,14 @@ function bookForm(pre){
   <p class="msg" id="mmsg" role="status"></p><button class="btn primary" data-act="savebook">Rezerviraj</button>`)}
 
 /* ---------- radnje ---------- */
+function sizeOptions(cat,v){
+  let G;
+  if(cat==='Obuća')G={'Brojevi obuće':SHOES};
+  else if(cat==='Torba'||cat==='Dodaci')G={'Ostalo':['Univerzalna'],'Slova':SIZES['Slova']};
+  else G={'Slova':SIZES['Slova'],'Brojevi odjeće':SIZES['Brojevi odjeće'],'Ostalo':['Univerzalna']};
+  const all=Object.values(G).flat();
+  return `<option value="">Odaberi</option>`+(v&&!all.includes(v)?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'')+Object.entries(G).map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option value="${x}" ${x===v?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}
+function updateSizes(){const c=document.getElementById('f-cat'),z=document.getElementById('f-size');if(!c||!z)return;let v=z.value;const shoe=c.value==='Obuća';if(v&&shoe!==z.dataset.shoe==='1'&&z.dataset.shoe!==undefined)v='';z.dataset.shoe=shoe?'1':'0';z.innerHTML=sizeOptions(c.value,v);if(v&&z.value!==v&&!z.querySelector('option[selected]'))z.value='';const ok=[...z.options].find(o=>o.value===v&&!o.hasAttribute('data-x'));if(v&&c.value==='Torba'||c.value==='Dodaci'){if(!['Univerzalna',...SIZES['Slova']].includes(v))z.innerHTML=sizeOptions(c.value,'')}}
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 function renderUses(){
   const sel=$('#f-usel'),sg=$('#f-usug'),q=$('#f-usq');if(!sel||!sg)return;const u=M.uses||[];
@@ -655,7 +664,7 @@ async function scan(){
     const r=await S.sample.json(`Na slici je jedan odjevni predmet. Odgovori samo JSON objektom oblika {"name":"kratki naziv ${AIL()}","category":"jedna od: ${CATS.join(', ')}","color":"jedna od: ${COLORS.join(', ')}","season":"jedna od: ${SEASONS.join(', ')}","uses":["nula ili više od: ${USES.join(', ')}"],"tags":["3 do 5 kratkih riječi o stilu i kroju"]}`,{images:M.blob,modelTier:'quick'});
     const g=id=>document.getElementById(id);
     if(r.name&&!g('f-name').value.trim())g('f-name').value=String(r.name).slice(0,60);
-    if(CATS.includes(r.category))g('f-cat').value=r.category;
+    if(CATS.includes(r.category)){g('f-cat').value=r.category;updateSizes()}
     if(COLORS.includes(r.color)&&!g('f-color').value)g('f-color').value=r.color;
     if(SEASONS.includes(r.season))g('f-season').value=r.season;
     if(Array.isArray(r.uses)){M.uses=M.uses||[];r.uses.forEach(x=>{if(USES.includes(x)&&!M.uses.includes(x))M.uses.push(x)});renderUses()}
@@ -677,7 +686,9 @@ function linkGuess(link){
   const qs=[...u.searchParams.values()].join(' ').toLowerCase().split(/[^a-zčćžšđ]+/).filter(Boolean);
   const all=[...words,...qs];
   const out={};
-  const bk=BH[dom.toLowerCase().replace(/[^a-z]/g,'')];if(bk)out.brand=bk;
+  let bk=BH[dom.toLowerCase().replace(/[^a-z]/g,'')];
+  if(!bk){const flat=decodeURIComponent(u.pathname+' '+u.search).toLowerCase().replace(/[^a-z0-9]+/g,'');const hit=BRANDS.filter(b=>b.length>3&&b!=='Ostalo'&&b!=='Vintage'&&b!=='Handmade').sort((x,y)=>y.length-x.length).find(b=>flat.includes(b.toLowerCase().replace(/[^a-z0-9]/g,'')));if(hit)bk=hit}
+  if(bk)out.brand=bk;
   for(const[c,ks]of Object.entries(KW)){if(words.some(w=>ks.includes(w))){out.category=c;break}}
   for(const[c,ks]of Object.entries(CW)){if(qs.some(w=>ks.includes(w))||words.some(w=>ks.includes(w))){out.color=c;break}}
   const nm=words.filter(w=>!/^\d+$/.test(w)).slice(0,6).join(' ');if(nm)out.name=nm.charAt(0).toUpperCase()+nm.slice(1);
@@ -694,8 +705,8 @@ async function fromLink(){
     if(!S.sample){r=linkGuess(link);const sh=g('f-shop');if(r.shop&&sh&&!sh.value)sh.value=r.shop;if(r.brand&&!g('f-shop').value&&sh)sh.value=r.brand}
     else r=await S.sample.json(`Ovo je adresa komada odjeće u web trgovini: ${link}\nSamo iz same adrese (domena i dio putanje) zaključi što je to za komad. Ne izmišljaj ono što se iz adrese ne vidi, takva polja ostavi prazna (""). Odgovori samo JSON objektom oblika {"name":"kratki naziv ${AIL()}","brand":"jedna od: ${BRANDS.join(', ')} ili \\"\\"","category":"jedna od: ${CATS.join(', ')} ili \\"\\"","color":"jedna od: ${COLORS.join(', ')} ili \\"\\"","season":"jedna od: ${SEASONS.join(', ')} ili \\"\\"","uses":["nula ili više od: ${USES.join(', ')}"],"tags":["do 4 kratke riječi o stilu"]}`,{modelTier:'quick'});
     if(r.name&&!g('f-name').value.trim())g('f-name').value=String(r.name).slice(0,60);
-    if(BRANDS.includes(r.brand)&&!g('f-brand').value)g('f-brand').value=r.brand;
-    if(CATS.includes(r.category))g('f-cat').value=r.category;
+    if(r.brand&&!g('f-brand').value)g('f-brand').value=String(r.brand).slice(0,40);
+    if(CATS.includes(r.category)){g('f-cat').value=r.category;updateSizes()}
     if(COLORS.includes(r.color)&&!g('f-color').value)g('f-color').value=r.color;
     if(SEASONS.includes(r.season))g('f-season').value=r.season;
     if(Array.isArray(r.uses)){M.uses=M.uses||[];r.uses.forEach(x=>{if(USES.includes(x)&&!M.uses.includes(x))M.uses.push(x)});renderUses()}
@@ -831,6 +842,7 @@ document.addEventListener('click',async e=>{
     case'leave':leaveCloset(id);break;
     case'copy':{const code=a.dataset.code;try{await navigator.clipboard.writeText(code);toast('Kod kopiran')}catch(x){toast('Kod: '+code)}break}
   }});
+document.addEventListener('change',e=>{if(e.target.id==='f-cat')updateSizes()});
 document.addEventListener('input',e=>{if(e.target.id==='f-usq'){renderUses();return}
   if(e.target.id==='q'){S.q=e.target.value;render()}});
 document.addEventListener('paste',async e=>{
